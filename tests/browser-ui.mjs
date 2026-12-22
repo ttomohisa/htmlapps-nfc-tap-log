@@ -54,8 +54,8 @@ try {
     await page.locator('#detailView').waitFor({ state: 'visible' });
     assert.equal(await page.locator('#nfcWriteButton').isVisible(), false);
     await page.locator('#recordNote').fill('+SUM(A1)');
-    await page.locator('#recordNote').blur();
-    await page.locator(viewport.width < 721 ? '#mobileRecordButton' : '#recordButton').click();
+    // Tapping Record straight from a focused note must not lose the pointer-up.
+    await page.locator('#recordButton').click();
     await page.locator('#historyList .history-row').waitFor({ state: 'visible' });
     const download = async (button, filename) => {
       const pending = page.waitForEvent('download'); await page.locator(button).click();
@@ -82,6 +82,9 @@ try {
     await page.locator('#applyRestoreButton').click();
     await page.locator('#restoreDialog').waitFor({ state: 'hidden' });
     assert.equal(await page.locator('#dataItemCount').textContent(), '3');
+    if (viewport.width < 721) {
+      assert.ok(await page.locator('#itemsPanel h2').evaluate(el => el.getBoundingClientRect().height <= parseFloat(getComputedStyle(el).lineHeight) + 1), 'Item list heading stays on one line');
+    }
     // Compare two live tabs on the same origin, using only synthetic items.
     const tagB = page.locator('#itemList [data-item-id="fixture_item02"]');
     await tagB.click(); await page.locator('#detailName').filter({ hasText: 'Kitchen filter' }).waitFor(); const urlB = await page.locator('#tagUrlOutput').textContent();
@@ -96,8 +99,13 @@ try {
     const second = await context.newPage(); await second.goto(urlB);
     await second.locator('#editItemButton').click(); await second.locator('#editActionLabel').fill('Changed from second tab');
     await second.locator('#itemEditForm [type=submit]').click(); await second.locator('#itemEditDialog').waitFor({ state: 'hidden' });
-    const recordControl = viewport.width < 721 ? '#mobileRecordButton' : '#recordButton';
-    await page.locator(recordControl).click();
+    const record = async () => {
+      if (viewport.width < 721) {
+        await page.locator('#historyList').evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+        await page.locator('#mobileRecordButton').click();
+      } else await page.locator('#recordButton').click();
+    };
+    await record();
     await page.locator('#appToastMessage').filter({ hasText: 'Open it again' }).waitFor();
     assert.equal(await page.locator('.history-row').count(), 1);
     await page.locator('#detailBackButton').click();
@@ -106,7 +114,7 @@ try {
     await second.locator('#editItemButton').click();
     await second.locator('#deleteItemButton').click(); await second.locator('#appConfirmOk').click();
     await second.locator('#homeView').waitFor(); await second.close();
-    await page.locator(recordControl).click();
+    await record();
     await page.locator('#appToastMessage').filter({ hasText: 'Open it again' }).waitFor();
     await page.locator('#detailBackButton').click();
     await page.locator('#homeView').waitFor();

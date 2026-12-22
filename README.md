@@ -53,7 +53,7 @@ Direct NFC reading/writing is different: Web NFC requires a supported browser an
 6. Optionally select **Read back & verify** to confirm the written tag still matches the current item.
 7. Save or print the QR code when you want a fallback entry point.
 8. Later, tap the prepared NFC URL tag, scan the QR code, or open the item from Home.
-9. After doing the real task, press the record button. On mobile, the main record action is also kept at the bottom of the screen for easier reach.
+9. After doing the real task, press the record button. On phones, a bottom record button takes over when the in-page button scrolls out of view.
 
 Opening an NFC tag or QR code never records the task automatically.
 
@@ -168,7 +168,7 @@ Licensed under the [MIT License](LICENSE).
 
 ## v1.0.4
 
-- Go straight to the item list or the item opened by a tag. The record button stays within reach on phones.
+- Go straight to the item list or the item opened by a tag. On phones, the fixed record button appears when the in-page button scrolls away.
 - Recent records keep the name and action at the time of recording, even after renaming an item. Switching to another item clears the unsaved note; opening a link alone never records anything.
 - If another tab renamed or deleted an item, reopen it from the list before recording. Existing records and format-1 backups are unchanged.
 - Find the version, license, and UTC build date under **? → About this app**.
