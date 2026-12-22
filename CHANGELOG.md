@@ -1,6 +1,12 @@
 # Changelog
 
-## [1.0.4]
+## [1.1.0]
+
+- Leave a note for the next visit. The newest handover stays with the item until marked done or superseded; its original text remains in history and JSON backups. Tags, printed labels and CSV omit it.
+
+- Add the option to log an earlier task with Yesterday or a local date and time. The default remains Now; future and invalid times cannot be saved.
+- Print groups of up to 24 QR labels together (six per A4 page). Only the item name, action and Portable Tag QR are printed.
+- Keep the English app title readable in both interface languages, restore the desktop local-processing badge to its original place, and put storage and backup guidance in Help instead of repeating it on Home.
 
 - Start with the item or list, not a second page title. Distinguish saving an item from writing a physical tag, and keep phone controls close to the record.
 - Use the shared About disclosure and desktop footer. Keep the NFC mark, grouping, focus indicators and due-state colors.

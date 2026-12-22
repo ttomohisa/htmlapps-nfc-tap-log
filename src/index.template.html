@@ -65,7 +65,7 @@
       align-items: center;
       gap: 14px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: max-content; }
     .brand-mark {
       display: block;
       width: 38px;
@@ -79,12 +79,13 @@
     .brand-copy { min-width: 0; }
     .brand-name {
       margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
       font-size: 17px;
-      line-height: 1.2;
+      font-weight: 700;
+      line-height: 1.4;
       letter-spacing: .01em;
+      inline-size: max-content;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
     .brand-meta {
       margin: 2px 0 0;
@@ -94,7 +95,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .header-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .header-actions { margin-left: auto; flex: 0 0 auto; display: flex; align-items: center; gap: 12px; }
     .button {
       border: 1px solid var(--line);
       background: var(--surface);
@@ -404,7 +405,7 @@
     }
     @media (max-width: 520px) {
       :root { --header-height: 58px; }
-      .header-inner { padding-block: 8px; }
+      .header-inner { padding-block: 8px; flex-wrap: wrap; row-gap: 2px; }
       .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
       .brand-name { font-size: 15px; }
       .brand-meta { display: none; }
@@ -668,9 +669,23 @@
     .interval-status[data-state="overdue"] .interval-status-badge { color: #7a4a18; }
     .record-card { padding: 18px; border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line)); border-radius: 14px; background: var(--accent-soft); }
     .record-card p { margin: 0 0 12px; color: color-mix(in srgb, var(--text) 82%, var(--accent)); font-size: 12px; }
+    .record-options { display: flex; flex-wrap: wrap; align-items: start; gap: 0 18px; margin: 0 0 8px; }
+    .record-options > details { border: 0; border-radius: 0; background: none; box-shadow: none; min-width: 0; max-width: 100%; overflow: visible; }
+    .record-options > details[open] { flex-basis: 100%; }
+    .record-options > details > summary { box-sizing: border-box; min-height: 40px; padding: 9px 2px; font-size: 13px; line-height: 22px; color: var(--text); font-weight: 650; }
+    @media (pointer: coarse) { .record-options > details > summary { min-height: 44px; } }
+    .record-date { min-width: 0; }
+    .record-date summary { color: var(--muted); cursor: pointer; font-size: 13px; padding: 6px 0; overflow-wrap: anywhere; }
+    .record-date label { display: block; margin: 6px 0 3px; font-size: 12px; font-weight: 700; }
+    .record-date input, .record-date select { min-width: 0; max-width: 100%; box-sizing: border-box; }
+    .record-date [aria-invalid="true"] { border-color: var(--danger); }
     .record-button { min-height: 52px; font-size: 15px; }
     .record-note-wrap { display: grid; gap: 7px; margin: 12px 0; }
     .record-note-wrap label { font-size: 12px; font-weight: 800; }
+    .next-note-options { min-width: 0; }
+    .next-note-options summary { cursor: pointer; font-weight: 650; }
+    .next-note-active { margin-top: 12px; border-inline-start: 3px solid var(--primary, #16624f); padding-inline-start: 12px; }
+    .next-note-active p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 5px 0 8px; }
     .record-note-wrap small { color: var(--muted); font-size: 11px; }
     .record-note { min-height: 70px; background: #fff; }
     .mobile-record-bar { display: none; }
@@ -755,10 +770,6 @@
     .notice.error { border-color: color-mix(in srgb, var(--danger) 34%, var(--line)); background: #fff7f6; color: #7e241e; }
     .notice.error svg { color: var(--danger); }
     .notice p { margin: 0; }
-    .privacy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .info-card { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
-    .info-card h3 { margin: 0; font-size: 14px; }
-    .info-card p { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
     .build-details { margin-top: 4px; }
     .back-link { align-self: start; }
     .loading-state { padding: 42px 20px; text-align: center; color: var(--muted); }
@@ -774,7 +785,6 @@
     @media (max-width: 720px) {
       .page-intro { align-items: flex-start; }
       .local-badge { display: none; }
-      .privacy-grid { grid-template-columns: 1fr; }
       .home-controls { grid-template-columns: 1fr; }
       .detail-hero { grid-template-columns: 1fr; }
       .detail-tools { justify-content: flex-start; }
@@ -809,7 +819,7 @@
         backdrop-filter: blur(14px) saturate(1.15); box-shadow: 0 -8px 24px rgba(25, 28, 24, .08);
       }
       .mobile-record-bar .button { width: 100%; min-height: 50px; white-space: normal; line-height: 1.35; }
-      body.record-note-active .mobile-record-bar, body.inline-record-visible .mobile-record-bar { display: none; }
+      body.record-note-active .mobile-record-bar, body.inline-record-visible .mobile-record-bar, body.inline-record-press .mobile-record-bar { display: none; }
       body.detail-active .app-toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
     }
     @media (max-width: 470px) {
@@ -840,6 +850,18 @@
       .qr-actions .button { flex: 1 1 160px; }
     }
 
+    .batch-label-entry { padding: 0 clamp(14px, 3vw, 26px) 12px; }
+    .batch-label-entry button { padding: 6px 0; min-height: 44px; background: none; border: 0; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    #batchLabelDialog[open] { display: flex; flex-direction: column; }
+    .batch-list { margin: 8px 0; padding: 0; border: 0; }
+    .batch-choice { display: flex; gap: 10px; align-items: center; min-height: 44px; padding: 7px 2px; border-bottom: 1px solid var(--line); cursor: pointer; }
+    .batch-choice input { flex: none; width: 18px; height: 18px; accent-color: var(--accent); }
+    .batch-choice span { overflow-wrap: anywhere; }
+    .batch-choice small { display: block; color: var(--muted); }
+    .batch-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 18px; border-top: 1px solid var(--line); }
+    .batch-count { font-size: 13px; }
+    #batchPrintSheet { display: none; }
+    @page batch-labels { size: A4 portrait; margin: 12mm; }
     @media print {
       body.qr-print-mode { background: #fff !important; }
       body.qr-print-mode * { visibility: hidden !important; }
@@ -847,6 +869,16 @@
       body.qr-print-mode #qrPrintSheet {
         display: grid !important; position: absolute; inset: 0; place-items: start center; width: 100%; padding: 0; background: #fff;
       }
+      body.batch-print-mode { page: batch-labels; margin: 0; padding: 0; background: white; min-height: 0; }
+      body.batch-print-mode > :not(#batchPrintSheet) { display: none !important; }
+      body.batch-print-mode #batchPrintSheet { display: block; }
+      .batch-print-page { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 84mm; gap: 4mm; break-after: page; }
+      .batch-print-page:last-child { break-after: auto; }
+      .batch-print-label { display: flex; flex-direction: column; align-items: center; gap: 1.5mm; padding: 2mm 3mm; border: .25mm dashed #888; text-align: center; color: #111; break-inside: avoid; }
+      .batch-print-label canvas { flex: none; width: 40mm; height: 40mm; image-rendering: pixelated; }
+      .batch-print-label strong, .batch-print-label span { max-width: 100%; overflow-wrap: anywhere; line-height: 1.25; }
+      .batch-print-label strong { font-size: 11pt; }
+      .batch-print-label span { font-size: 10pt; }
       .qr-print-card {
         width: 90mm; max-width: 100%; display: grid; justify-items: center; gap: 5mm; padding: 8mm;
         border: 0.4mm solid #222; border-radius: 4mm; color: #111; background: #fff; text-align: center;
@@ -872,7 +904,9 @@
     .help-build dl { margin:8px 2px; }
     .help-build dl div { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:3px 12px; padding:4px 0; }
     .help-build dd { margin:0; color:var(--text); }
-    .header-actions .local-badge { margin:0; align-self:center; }
+    .privacy-position { display:flex; align-items:center; justify-content:flex-end; min-height:58px; padding:0 2px; }
+    @media (min-width:721px) and (max-width:820px) { .privacy-position { justify-content:flex-start; } }
+    @media (max-width:720px) { .privacy-position { display:none; } }
     .field-error:empty { display:none; }
     .back-link, #detailBackButton { white-space:nowrap; }
     .data-options, .data-danger-details { border:0; border-top:1px solid var(--line); border-radius:0; box-shadow:none; }
@@ -892,7 +926,7 @@
       .history-action, .compact-button { min-height:44px; min-width:44px; }
     }
     @media (pointer:coarse) and (orientation:landscape) and (max-height:520px) {
-      body > footer, .header-actions .local-badge { display:none; }
+      body > footer, .privacy-position { display:none; }
     }
 </style>
 </head>
@@ -904,16 +938,11 @@
           <img id="appBrandIcon" src="__APP_ICON_DATA_URI__" alt="">
         </div>
         <div class="brand-copy">
-          <h1 class="brand-name" id="brandName">NFC Tap Log</h1>
+          <h1 class="brand-name" id="brandName" lang="en">NFC Tap Log</h1>
           <p class="brand-meta" data-i18n="brandMeta">NFCタグで、作業履歴を記録</p>
         </div>
       </div>
       <div class="header-actions">
-        <div class="local-badge">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-5"/></svg>
-        <span data-i18n="localBadge">完全ローカル処理</span>
-      </div>
-
         <button class="language-button" id="languageButton" type="button" aria-label="英語に切り替え" title="英語に切り替え">EN</button>
         <button class="icon-button header-icon-button" id="helpButton" type="button" data-i18n-title="helpTitle" data-i18n-aria-label="helpTitle" title="使い方と注意事項" aria-label="使い方と注意事項">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.35 2.35 0 1 1 3.72 1.9c-.92.67-1.52 1.12-1.52 2.1"/><path d="M12 17h.01"/></svg>
@@ -923,6 +952,12 @@
   </header>
 
   <main class="main">
+    <div class="privacy-position">
+      <div class="local-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-5"/></svg>
+        <span data-i18n="localBadge">完全ローカル処理</span>
+      </div>
+    </div>
     <div id="globalNotice" class="notice error" role="alert" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></svg>
       <p id="globalNoticeText"></p>
@@ -996,6 +1031,7 @@
           </label>
         </div>
         <div class="filter-summary" id="itemFilterSummary" aria-live="polite"></div>
+        <div class="batch-label-entry"><button id="openBatchLabels" type="button" data-i18n="batchLabelsTitle">QRラベルをまとめて印刷</button></div>
         <div class="item-list" id="itemList"></div>
         <div class="home-no-results" id="itemNoResults" hidden>
           <strong data-i18n="noMatchingItems">一致するアイテムがありません</strong>
@@ -1072,16 +1108,6 @@
         </div>
       </div>
 
-      <div class="privacy-grid">
-        <article class="info-card">
-          <h3 data-i18n="localCardTitle">記録の保存先</h3>
-          <p data-i18n="localCardBody">名前や履歴はこのブラウザーに保存され、アプリからサーバーへ送信されません。</p>
-        </article>
-        <article class="info-card">
-          <h3 data-i18n="scopeCardTitle">記録を残しておくには</h3>
-          <p data-i18n="scopeCardBody">ブラウザーのデータを消すと記録が失われることがあります。必要な記録はJSONで保存してください。</p>
-        </article>
-      </div>
     </section>
 
     <section class="view" id="createView" hidden>
@@ -1155,6 +1181,11 @@
             <div class="metric"><span class="metric-label" data-i18n="elapsed">前回から</span><strong class="metric-value" id="elapsedValue">—</strong></div>
             <div class="metric"><span class="metric-label" data-i18n="recordCount">記録回数</span><strong class="metric-value" id="recordCountValue">0</strong></div>
           </div>
+          <div class="next-note-active" id="activeNextNote" hidden>
+            <strong data-i18n="nextNoteTitle">次回への引き継ぎ</strong>
+            <p id="activeNextNoteText"></p>
+            <button class="button secondary compact-button" id="finishNextNoteButton" type="button" data-i18n="nextNoteMarkDone">対応済みにする</button>
+          </div>
           <div class="interval-status" id="intervalStatus" data-state="none">
             <div class="interval-status-copy">
               <span class="interval-status-label" data-i18n="suggestedTiming">次の目安</span>
@@ -1171,6 +1202,29 @@
         <div class="record-note-wrap">
           <label for="recordNote" data-i18n="recordNoteLabel">今回のメモ（任意）</label>
           <textarea class="memo-input record-note" id="recordNote" maxlength="500" data-i18n-placeholder="recordNotePlaceholder" placeholder="状態や交換品などを残せます"></textarea>
+        </div>
+        <div class="record-options">
+        <details class="record-date" id="recordDateOptions">
+          <summary id="recordDateSummary" data-i18n="recordDateSummaryNow">実施日時を変える</summary>
+          <label for="recordDateMode" data-i18n="recordWhenLabel">実施日時</label>
+          <select class="text-input" id="recordDateMode">
+            <option value="now" data-i18n="recordDateNow">今</option>
+            <option value="yesterday" data-i18n="recordDateYesterday">昨日の同じ時刻</option>
+            <option value="custom" data-i18n="recordDateCustom">日時を指定</option>
+          </select>
+          <div id="recordDateCustomField" hidden>
+            <label for="recordDateInput" data-i18n="recordDateLocal">この端末の日時</label>
+            <input class="text-input" id="recordDateInput" type="datetime-local" step="60" aria-describedby="recordDateError">
+          </div>
+          <div class="field-error" id="recordDateError" aria-live="polite"></div>
+        </details>
+        <details class="next-note-options" id="nextNoteOptions">
+          <summary data-i18n="nextNoteAdd">次回へのメモを残す</summary>
+          <div class="record-note-wrap">
+            <label for="recordNextNote" data-i18n="nextNoteTitle">次回への引き継ぎ</label>
+            <textarea class="memo-input record-note" id="recordNextNote" maxlength="500" data-i18n-placeholder="nextNotePlaceholder" placeholder="例：交換用フィルターを用意"></textarea>
+          </div>
+        </details>
         </div>
         <button class="button primary full record-button" id="recordButton" type="button"></button>
       </div>
@@ -1250,6 +1304,7 @@
 
   </main>
 
+  <div id="batchPrintSheet" aria-hidden="true"></div>
   <section class="qr-print-sheet" id="qrPrintSheet" aria-hidden="true">
     <div class="qr-print-card">
       <div class="qr-print-heading">
@@ -1286,6 +1341,23 @@
         <button class="app-confirm-button primary" id="appConfirmOk" type="button">実行する</button>
       </div>
     </div>
+  </dialog>
+
+  <dialog id="batchLabelDialog" aria-labelledby="batchLabelsTitle">
+    <div class="dialog-header">
+      <h2 id="batchLabelsTitle" data-i18n="batchLabelsTitle">QRラベルをまとめて印刷</h2>
+      <button class="dialog-close" id="closeBatchLabels" type="button" data-i18n-aria-label="close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="dialog-body">
+      <label for="batchSearch" class="home-control-label" data-i18n="batchFind">名前・作業で検索</label>
+      <input type="search" class="text-input" id="batchSearch" maxlength="100">
+      <p data-i18n="batchLimit">A4に6件ずつ、1回に24件まで。</p>
+      <p class="url-warning" id="batchLocalWarning" data-i18n="batchLocalWarning" hidden>このファイルのQRは他の端末では開けません。貼り付けるラベルは公開HTTPS版で作成してください。</p>
+      <div id="batchChoices" class="batch-list"></div>
+      <p id="batchFilterStatus" role="status"></p>
+      <p class="field-error" id="batchError" role="alert"></p>
+    </div>
+    <div class="batch-actions"><span id="batchCount" class="batch-count" role="status"></span><button class="button primary" id="printBatchLabels" type="button" data-i18n="batchPrint" disabled>印刷</button></div>
   </dialog>
 
   <dialog id="nfcReadDialog" aria-labelledby="nfcReadDialogTitle">
@@ -1448,16 +1520,17 @@
         <li data-i18n="helpStep2">生成されたタグURLをNFCタグへ書くか、QRコードを読み取ると、その物の記録画面を開けます。</li>
         <li data-i18n="helpStep3">実際に作業をしたあと、記録ボタンを押します。URLを開いただけでは記録されません。</li>
       </ol>
+      <p data-i18n="helpLogOptions">以前の作業は「実施日時を変える」から記録できます。次回に必要なものは「次回へのメモを残す」に書いてください。複数のQRラベルは一覧からまとめて印刷できます。</p>
       <p data-i18n="helpExport">CSV・JSON・QR画像は保存前にファイル名を変更できます。拡張子は自動調整されます。CSVの数式対策は元の記録とJSONを変更しません。</p>
-      <h3 data-i18n="helpPrivacyTitle">プライバシー</h3>
+      <h3 data-i18n="localCardTitle">記録の保存先</h3>
       <p data-i18n="helpPrivacyBody">アイテムと履歴はこのブラウザー内に保存され、このアプリからサーバーへ送信されません。</p>
+      <h3 data-i18n="scopeCardTitle">記録を残しておくには</h3>
+      <p data-i18n="helpNoteStorage">ブラウザーのサイトデータを削除すると記録も消える場合があります。大切な記録は「バックアップ・書き出し」からJSONで保存してください。</p>
       <h3 data-i18n="helpNotesTitle">注意事項</h3>
       <ul>
-        <li data-i18n="helpNoteStorage">ブラウザーのサイトデータを削除すると記録も消える場合があります。大切な記録は「バックアップ・書き出し」からJSONで保存してください。</li>
         <li data-i18n="helpNoteSecret">タグURLは秘密ではありません。パスワードや機密情報を名前・記録内容へ入れないでください。</li>
         <li data-i18n="helpNoteNfc">対応するAndroidブラウザーでは、HTTPS版からNFCタグを読み書きできます。iPhone SafariなどではURLタグまたはQRコードから同じ画面を開けます。</li>
       </ul>
-      <p class="dialog-note" data-i18n="helpOffline">記録はこのブラウザーに残ります。別の端末に移すにはJSONバックアップを使ってください。</p>
       <!-- APP:HELP:END -->
       <section class="help-build"><details>
         <summary><svg class="about-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg><span data-i18n="buildInfo">アプリ情報</span></summary>
@@ -2848,11 +2921,12 @@
 
       const translations = {
         ja: {
+          batchLabelsTitle: 'QRラベルをまとめて印刷', batchFind: '名前・作業で検索', batchLimit: 'A4に6件ずつ、1回に24件まで。', batchPrint: '印刷', batchLocalWarning: 'このファイルのQRは他の端末では開けません。貼り付けるラベルは公開HTTPS版で作成してください。', batchCount: '{count}件選択 · {pages}ページ', batchEmpty: '該当するアイテムはありません。', batchMore: '先頭100件を表示。検索で絞り込めます。', batchFail: '「{name}」のQRを作れないため印刷を中止しました。名前・作業を短くするか、選択から外してください。', batchBusy: 'ラベルを準備しています…',
           brandMeta: 'NFCタグで、作業履歴を記録',
           csvFilename: 'CSVファイル名', jsonFilename: 'バックアップファイル名', qrFilename: 'QRファイル名',
           helpExport: 'CSV・JSON・QR画像は保存前にファイル名を変更できます。拡張子は自動調整されます。CSVでは数式として解釈される文字列の先頭にアポストロフィを付けます。元の記録とJSONは変わりません。',
 
-          helpTitle: '使い方と注意事項', close: '閉じる',
+          helpLogOptions: '以前の作業は「実施日時を変える」から記録できます。次回に必要なものは「次回へのメモを残す」に書いてください。複数のQRラベルは一覧からまとめて印刷できます。', helpTitle: '使い方と注意事項', close: '閉じる',
           helpBasicsTitle: '基本操作',
           helpStep1: '「アイテムを追加」で、物の名前と「掃除した」などの記録内容を登録します。',
           helpStep2: '生成されたタグURLをNFCタグへ書くか、QRコードを読み取ると、その物の記録画面を開けます。',
@@ -2868,7 +2942,9 @@
           createTitle: 'アイテムを追加', createBody: '物の名前と、繰り返し記録したい作業を入力します。', back: '戻る', cancel: 'キャンセル', createTag: '登録する', nameLabel: '名前', namePlaceholder: 'エアコンフィルター', nameHint: 'タグを開いたときに分かる短い名前がおすすめです。', actionLabel: '記録する内容', actionPlaceholder: '掃除した', actionHint: '「掃除した」「交換した」など、作業に合う言葉を入力してください。', intervalLabel: '目安', daysUnit: '日ごと（任意）', intervalHint: '目安値は詳細画面とタグURLに反映されます。', memoLabel: 'メモ', memoPlaceholder: 'リビング（任意）', memoHint: 'メモはこの端末だけに保存され、タグURLには入りません。', secretWarning: 'タグURLは秘密情報ではありません。パスワードや機密情報は入力しないでください。',
           requiredName: '名前を入力してください。', requiredAction: '記録する内容を入力してください。', invalidInterval: '目安は1〜3650日の整数で入力してください。', createFailed: 'アイテムを作成できませんでした。', created: 'タグを作成しました',
           backToList: '一覧へ', portableImported: 'タグURLからこの端末に追加しました', portableLocalPreferred: 'この端末で編集した情報を表示しています', lastRecord: '前回', elapsed: '前回から', recordCount: '記録回数', noRecord: 'まだ記録なし', today: '今日', daysAgo: '{count}日前', oneDayAgo: '1日前', countTimes: '{count}回', intervalValue: '目安 {count}日ごと', noInterval: '目安なし', suggestedTiming: '次の目安', statusNoInterval: '目安なし', statusNoIntervalNote: '必要なら「編集」から目安日数を設定できます。', statusNoRecord: 'まだ記録がありません', statusNoRecordNote: '最初の記録後に、次の目安を計算します。', statusInDays: 'あと{count}日', statusInOneDay: 'あと1日', statusDueToday: '今日が目安です', statusOverdue: '目安を{count}日過ぎています', statusFromLastRecord: '前回の記録から計算しています。',
+          recordWhenLabel: '実施日時', recordDateSummaryNow: '実施日時を変える', recordDateNow: '今', recordDateYesterday: '昨日の同じ時刻', recordDateCustom: '日時を指定', recordDateLocal: 'この端末の日時', recordDateSummaryPicked: '実施日時：{when}', recordDateInvalid: '現在以前の、有効な日時を指定してください。', recordAtLabel: '{action}（{when}）',
           recordStale: 'ほかの画面でこのアイテムが変更または削除されました。一覧から開き直してください。', recordHintFirst: '作業が終わったら、下のボタンで最初の記録を残します。', recordHintPrevious: '前回の記録を確認してから、今回の作業を記録します。', recordButton: '「{action}」を記録', recording: '記録中…', recorded: '記録しました', recordFailed: '記録を保存できませんでした。',
+          nextNoteTitle: '次回への引き継ぎ', nextNoteAdd: '次回へのメモを残す', nextNotePlaceholder: '例：交換用フィルターを用意', nextNoteMarkDone: '対応済みにする', nextNoteFinished: '引き継ぎメモを対応済みにしました', nextNoteHistory: '引き継ぎ：{text}', nextNoteHistoryDone: '引き継ぎ（対応済み）：{text}',
           recordNoteLabel: '今回のメモ（任意）', recordNotePlaceholder: '状態や交換品などを残せます', recordNoteHint: '空欄のままでも記録できます。', undo: '元に戻す', recordUndone: '記録を元に戻しました',
           itemMemoTitle: 'この端末のメモ', historyTitle: '履歴', historyBody: '新しい順に表示します。日時・メモはあとから編集できます。', historyEmpty: 'まだ履歴はありません。', editRecord: '履歴を編集', deleteRecord: '履歴を削除', recordDeleted: '履歴を削除しました', recordRestored: '履歴を元に戻しました', editRecordTitle: '履歴を編集', recordDateLabel: '日時', recordNoteEditLabel: 'メモ', invalidRecordDate: '日時を入力してください。', recordUpdated: '履歴を更新しました', recordUpdateFailed: '履歴を更新できませんでした。',
           editItem: '編集', editItemTitle: 'アイテムを編集', saveChanges: '変更を保存', deleteItem: 'アイテムを削除', editTagUrlNote: '名前・記録内容・目安を変えると、この画面に表示するタグURLも変わります。', itemUpdated: 'アイテムを更新しました', itemUpdateFailed: 'アイテムを更新できませんでした。', deleteItemTitle: 'アイテムを削除しますか？', deleteItemMessage: 'このアイテムとすべての履歴を削除します。この操作は元に戻せません。', deleteItemConfirm: '削除する', itemDeleted: 'アイテムを削除しました', itemDeleteFailed: 'アイテムを削除できませんでした。',
@@ -2882,10 +2958,11 @@
           buildInfo: 'アプリ情報', appVersion: 'バージョン', appLicense: 'ライセンス', builtAt: '生成日時（UTC）', dependencies: '同梱ライブラリ', footer: 'タップの記録はブラウザー内で完結'
         },
         en: {
+          batchLabelsTitle: 'Print QR labels', batchFind: 'Find by name or action', batchLimit: 'Six labels per A4 page; select up to 24.', batchPrint: 'Print', batchLocalWarning: 'These file links will not open on another device. Use the published HTTPS app for labels you plan to attach.', batchCount: '{count} selected · {pages} page(s)', batchEmpty: 'No matching items.', batchMore: 'Showing the first 100 matches. Refine your search to find others.', batchFail: 'Could not make a QR code for “{name}”. No labels were printed. Shorten its name or action, or uncheck it.', batchBusy: 'Preparing labels…',
           brandMeta: 'Log routine work with NFC tags',
           csvFilename: 'CSV filename', jsonFilename: 'Backup filename', qrFilename: 'QR filename',
           helpExport: 'Edit the filename before saving CSV, JSON, or QR images. Extensions are adjusted automatically. CSV text that could be interpreted as a formula receives a leading apostrophe. Original records and JSON backups stay unchanged.',
-          helpTitle: 'How to use & notes', close: 'Close',
+          helpLogOptions: 'To log earlier work, choose “Change when this was done”. Leave a note for next time to keep a reminder with the item. To print several QR labels, select them from the item list.', helpTitle: 'How to use & notes', close: 'Close',
 
           helpBasicsTitle: 'Basics', helpStep1: 'Use Add item to register an object and an action such as “Cleaned”.', helpStep2: 'Write the generated URL to an NFC tag or scan its QR code to open the item screen.', helpStep3: 'After doing the real task, press the record button. Opening the URL alone never creates an event.',
           helpPrivacyTitle: 'Privacy', helpPrivacyBody: 'Items and history are stored in this browser and are not sent to a server by this app.', helpNotesTitle: 'Notes', helpNoteStorage: 'Clearing browser site data can remove your records. Use Backup & export to save a JSON backup of important records.', helpNoteSecret: 'Tag URLs are not secret. Do not put passwords or sensitive information in item/action fields.', helpNoteNfc: 'On a compatible Android browser, the HTTPS version can read and write NFC tags. On iPhone Safari or unsupported browsers, open a prepared URL tag through the OS or scan the QR code instead.', helpOffline: 'Records stay in this browser. To move them to another device, use a JSON backup.',
@@ -2895,7 +2972,9 @@
           createTitle: 'Add item', createBody: 'Name the item and the task you want to record.', back: 'Back', cancel: 'Cancel', createTag: 'Save item', nameLabel: 'Name', namePlaceholder: 'Air conditioner filter', nameHint: 'Use a name you’ll recognize when you open the item.', actionLabel: 'Action to record', actionPlaceholder: 'Cleaned', actionHint: 'For example, “Cleaned” or “Replaced”.', intervalLabel: 'Suggested interval', daysUnit: 'days (optional)', intervalHint: 'This value appears on the detail screen and in the tag URL.', memoLabel: 'Memo', memoPlaceholder: 'Living room (optional)', memoHint: 'The memo stays only on this device and is not included in the tag URL.', secretWarning: 'The tag URL is not secret. Do not enter passwords or sensitive information.',
           requiredName: 'Enter a name.', requiredAction: 'Enter an action.', invalidInterval: 'Enter an integer from 1 to 3650 days.', createFailed: 'Could not create the item.', created: 'Tag created',
           backToList: 'Items', portableImported: 'Added to this browser from a tag URL', portableLocalPreferred: 'Showing information edited in this browser', lastRecord: 'Last record', elapsed: 'Elapsed', recordCount: 'Records', noRecord: 'No records yet', today: 'Today', daysAgo: '{count} days ago', oneDayAgo: '1 day ago', countTimes: '{count}', intervalValue: 'Every {count} days', noInterval: 'No interval', suggestedTiming: 'Suggested timing', statusNoInterval: 'No interval', statusNoIntervalNote: 'Set an interval from Edit if you want timing guidance.', statusNoRecord: 'No records yet', statusNoRecordNote: 'The next suggested time will be calculated after the first record.', statusInDays: '{count} days to go', statusInOneDay: '1 day to go', statusDueToday: 'Today is the suggested time', statusOverdue: '{count} days past the suggested interval', statusFromLastRecord: 'Calculated from the latest record.',
+          recordWhenLabel: 'Performed at', recordDateSummaryNow: 'Change when this was done', recordDateNow: 'Now', recordDateYesterday: 'Yesterday at this time', recordDateCustom: 'Choose date and time', recordDateLocal: 'Date and time on this device', recordDateSummaryPicked: 'Performed: {when}', recordDateInvalid: 'Enter a valid local date and time, no later than now.', recordAtLabel: '{action} ({when})',
           recordHintFirst: 'When the task is done, use the button below to create the first record.', recordHintPrevious: 'Check the previous record, then record this task when it is done.', recordButton: 'Record “{action}”', recording: 'Recording…', recorded: 'Recorded', recordStale: 'This item changed or was deleted in another tab. Open it again from the list.', recordFailed: 'Could not save the record.',
+          nextNoteTitle: 'For next time', nextNoteAdd: 'Leave a note for next time', nextNotePlaceholder: 'e.g. Bring a replacement filter', nextNoteMarkDone: 'Mark as done', nextNoteFinished: 'Marked the note as done', nextNoteHistory: 'For next time: {text}', nextNoteHistoryDone: 'For next time (done): {text}',
           recordNoteLabel: 'Note for this record (optional)', recordNotePlaceholder: 'Condition, replacement part, etc.', recordNoteHint: 'You can record without a note.', undo: 'Undo', recordUndone: 'Record undone',
           itemMemoTitle: 'Memo on this device', historyTitle: 'History', historyBody: 'Newest first. Dates and notes can be edited later.', historyEmpty: 'No history yet.', editRecord: 'Edit record', deleteRecord: 'Delete record', recordDeleted: 'Record deleted', recordRestored: 'Record restored', editRecordTitle: 'Edit record', recordDateLabel: 'Date & time', recordNoteEditLabel: 'Note', invalidRecordDate: 'Enter a valid date and time.', recordUpdated: 'Record updated', recordUpdateFailed: 'Could not update the record.',
           editItem: 'Edit', editItemTitle: 'Edit item', saveChanges: 'Save changes', deleteItem: 'Delete item', editTagUrlNote: 'Changing the name, action, or interval also changes the tag URL shown on this screen.', itemUpdated: 'Item updated', itemUpdateFailed: 'Could not update the item.', deleteItemTitle: 'Delete this item?', deleteItemMessage: 'This deletes the item and all of its history. This action cannot be undone.', deleteItemConfirm: 'Delete', itemDeleted: 'Item deleted', itemDeleteFailed: 'Could not delete the item.',
@@ -2931,6 +3010,7 @@
       let homeSearchQuery = '';
       let homeSortMode = readStorage(storageKeys.homeSort) || 'priority';
       if (!['priority', 'recent', 'updated', 'name'].includes(homeSortMode)) homeSortMode = 'priority';
+      let batchSelection = new Set(), batchGeneration = 0, batchPreparing = false;
       let homeSnapshot = { items: [], events: [] };
       let backupReminderDismissedThisSession = false;
       let pendingRestore = null;
@@ -3152,7 +3232,24 @@
       }
       async function getAllItems() { const tx = db.transaction('items', 'readonly'); return requestResult(tx.objectStore('items').getAll()); }
       async function addEvent(event) { const tx = db.transaction('events', 'readwrite'); tx.objectStore('events').add(event); await txDone(tx); return event; }
-      async function putEvent(event) { const tx = db.transaction('events', 'readwrite'); tx.objectStore('events').put(event); await txDone(tx); return event; }
+      // Edit a fresh record: saving a stale dialog must not undo completion
+      // in another tab, or resurrect a deleted record.
+      async function updateExistingEvent(id, itemId, change) {
+        const tx = db.transaction('events', 'readwrite'), store = tx.objectStore('events');
+        const req = store.get(id);
+        let updated = false;
+        req.onsuccess = () => {
+          const latest = req.result;
+          if (!latest || latest.itemId !== itemId) return;
+          const next = change(latest);
+          if (next) { store.put(next); updated = true; }
+        };
+        await txDone(tx); return updated;
+      }
+      async function putEvent(event) {
+        if (!await updateExistingEvent(event.id, event.itemId, latest => ({ ...latest, performedAt: event.performedAt, note: event.note }))) throw new Error('Record no longer exists');
+        return event;
+      }
       async function deleteEvent(id) { const tx = db.transaction('events', 'readwrite'); tx.objectStore('events').delete(id); await txDone(tx); }
       async function deleteItemAndEvents(itemId) {
         return new Promise((resolve, reject) => {
@@ -3246,6 +3343,35 @@
       function toLocalDateTimeInput(value) {
         const date = new Date(value); if (Number.isNaN(date.getTime())) return '';
         const offset = date.getTimezoneOffset() * 60000; return new Date(date.getTime() - offset).toISOString().slice(0, 16);
+      }
+      function resolveRecordPerformedAt(mode, value, now = new Date()) {
+        if (mode === 'now') return now.toISOString();
+        if (mode === 'yesterday') {
+          const day = new Date(now.getTime());
+          day.setDate(day.getDate() - 1); // Calendar day, not a fixed 24 hours across DST.
+          return day.toISOString();
+        }
+        if (mode !== 'custom' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(value || '')) return null;
+        const date = new Date(value);
+        if (!Number.isFinite(date.getTime()) || date > now || date.getFullYear() < 1) return null;
+        const [y, m, d, h, min] = value.split(/\D/).map(Number);
+        // Browsers can silently normalize e.g. Feb 30 or a time skipped by DST.
+        if (date.getFullYear() !== y || date.getMonth() + 1 !== m || date.getDate() !== d || date.getHours() !== h || date.getMinutes() !== min) return null;
+        return date.toISOString();
+      }
+      function resetRecordDate() {
+        $('#recordDateMode').value = 'now'; $('#recordDateInput').value = '';
+        $('#recordDateOptions').open = false; $('#recordDateError').textContent = '';
+        $('#recordDateInput').removeAttribute('aria-invalid');
+      }
+      function renderRecordDate() {
+        const mode = $('#recordDateMode').value;
+        const input = $('#recordDateInput');
+        $('#recordDateCustomField').hidden = mode !== 'custom';
+        const when = mode === 'yesterday' ? tr('recordDateYesterday') : mode === 'custom' && input.value && resolveRecordPerformedAt(mode, input.value) ? formatDate(new Date(input.value)) : tr('recordDateCustom');
+        $('#recordDateSummary').textContent = mode === 'now' ? tr('recordDateSummaryNow') : tr('recordDateSummaryPicked', { when });
+        $('#recordDateMode').disabled = recordBusy; input.disabled = recordBusy;
+        return mode === 'now' ? '' : when;
       }
       function daysBetween(now, then) {
         // Use local calendar dates instead of elapsed 24-hour periods, including
@@ -3425,14 +3551,35 @@
         try {
           const item = await getItem(id); if (!item) { showGlobalError(tr('unknownItem')); showView('home'); return; }
           const events = await getEventsForItem(id);
-          if (currentItemId !== id) { const note = $('#recordNote'); note.value = ''; note.blur(); }
+          if (currentItemId !== id) {
+            for (const input of [$('#recordNote'), $('#recordNextNote')]) { input.value = ''; input.blur(); }
+            $('#nextNoteOptions').open = false; resetRecordDate();
+          }
           currentItemId = id; currentItem = item; currentOpenSource = source; portableJustImported = imported; portableLocalPreferred = localPreferred; currentEvents = events; renderDetail(); showView('detail');
         } catch (error) { console.error(error); showGlobalError(tr('storageUnavailable')); showView('home'); }
       }
       async function reloadCurrentEvents() {
         if (!currentItemId) return;
-        currentEvents = await getEventsForItem(currentItemId);
-        renderDetail();
+        const id = currentItemId, events = await getEventsForItem(id);
+        if (currentItemId === id) { currentEvents = events; renderDetail(); }
+      }
+      // Backfilling older work must not replace a newer handover. Completing
+      // the latest note suppresses any superseded notes; ordinary logs preserve it.
+      function currentNextNote(events) {
+        let best = null;
+        for (const e of events) if (e.nextNote &&
+          (!best || e.performedAt > best.performedAt || (e.performedAt === best.performedAt &&
+          (e.createdAt > best.createdAt || (e.createdAt === best.createdAt && e.id > best.id))))) best = e;
+        return best && !best.nextNoteDone ? best : null;
+      }
+      async function finishNextNote() {
+        const note = currentNextNote(currentEvents), itemId = currentItemId;
+        if (!note || note.itemId !== itemId) return;
+        try {
+          const changed = await updateExistingEvent(note.id, itemId, e =>
+            e.nextNote && e.nextNote === note.nextNote && !e.nextNoteDone ? { ...e, nextNoteDone: true } : null);
+          if (currentItemId === itemId) { await reloadCurrentEvents(); if (changed) showToast(tr('nextNoteFinished')); }
+        } catch (error) { console.error(error); showToast(tr('recordUpdateFailed'), { tone: 'warning' }); }
       }
       function makeHistoryAction({ label, danger = false, svg, onClick }) {
         const button = document.createElement('button'); button.type = 'button'; button.className = `history-action${danger ? ' danger' : ''}`; button.title = label; button.setAttribute('aria-label', label); button.innerHTML = svg; button.addEventListener('click', onClick); return button;
@@ -3446,9 +3593,15 @@
         $('#lastRecordValue').textContent = last ? formatDate(last.performedAt) : tr('noRecord'); $('#elapsedValue').textContent = last ? elapsedLabel(last.performedAt) : '—'; $('#recordCountValue').textContent = tr('countTimes', { count: currentEvents.length });
         const status = intervalStatus(currentItem, last); $('#intervalStatus').dataset.state = status.state; $('#intervalStatusValue').textContent = status.label; $('#intervalStatusNote').textContent = status.note; $('#intervalStatusBadge').textContent = status.badge; $('#intervalStatusBadge').hidden = !status.badge;
         $('#recordHint').textContent = last ? tr('recordHintPrevious') : tr('recordHintFirst');
-        const recordLabel = recordBusy ? tr('recording') : tr('recordButton', { action: currentItem.actionLabel });
+        const performedLabel = renderRecordDate();
+        let recordLabel = recordBusy ? tr('recording') : tr('recordButton', { action: currentItem.actionLabel });
+        if (!recordBusy && performedLabel) recordLabel = tr('recordAtLabel', { action: recordLabel, when: performedLabel });
         $('#recordButton').textContent = recordLabel; $('#recordButton').disabled = recordBusy;
         $('#mobileRecordButton').textContent = recordLabel; $('#mobileRecordButton').disabled = recordBusy;
+        const followUp = currentNextNote(currentEvents);
+        $('#activeNextNote').hidden = !followUp;
+        $('#activeNextNoteText').textContent = followUp?.nextNote || '';
+        $('#recordNextNote').disabled = recordBusy;
         $('#recordNote').disabled = recordBusy;
         $('#memoPanel').hidden = !currentItem.memo; $('#detailMemo').textContent = currentItem.memo || '';
         const history = $('#historyList'); history.replaceChildren();
@@ -3457,6 +3610,11 @@
           const row = document.createElement('div'); row.className = 'history-row';
           const main = document.createElement('div'); main.className = 'history-main'; const date = document.createElement('div'); date.className = 'history-date'; date.textContent = formatDate(event.performedAt); main.append(date);
           if (event.note) { const note = document.createElement('div'); note.className = 'history-note'; note.textContent = event.note; main.append(note); }
+          if (event.nextNote) {
+            const handover = document.createElement('div'); handover.className = 'history-note';
+            handover.textContent = tr(event.nextNoteDone ? 'nextNoteHistoryDone' : 'nextNoteHistory', { text: event.nextNote });
+            main.append(handover);
+          }
           const actions = document.createElement('div'); actions.className = 'history-actions';
           actions.append(
             makeHistoryAction({ label: tr('editRecord'), svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>', onClick: () => openEventEdit(event.id) }),
@@ -3470,10 +3628,19 @@
       }
       async function recordCurrentItem() {
         if (!db || !currentItem || recordBusy) return;
-        const attemptAt = Date.now(); if (attemptAt - lastRecordAttemptAt < 1200) return; lastRecordAttemptAt = attemptAt;
-        const now = new Date().toISOString();
+        const attemptAt = Date.now(); if (attemptAt - lastRecordAttemptAt < 1200) return;
+        const instant = new Date(attemptAt);
+        const performedAt = resolveRecordPerformedAt($('#recordDateMode').value, $('#recordDateInput').value, instant);
+        if (!performedAt) {
+          $('#recordDateOptions').open = true; $('#recordDateError').textContent = tr('recordDateInvalid');
+          $('#recordDateInput').setAttribute('aria-invalid', 'true'); $('#recordDateInput').focus(); return;
+        }
+        lastRecordAttemptAt = attemptAt;
+        const now = instant.toISOString();
         const item = { ...currentItem, updatedAt: now };
-        const event = { id: randomId(12), itemId: item.id, itemName: item.name, actionLabel: item.actionLabel, performedAt: now, note: $('#recordNote').value.trim(), source: currentOpenSource, createdAt: now };
+        const event = { id: randomId(12), itemId: item.id, itemName: item.name, actionLabel: item.actionLabel, performedAt, note: $('#recordNote').value.trim(), source: currentOpenSource, createdAt: now };
+        const nextNote = $('#recordNextNote').value.trim();
+        if (nextNote) event.nextNote = nextNote;
         recordBusy = true; renderDetail();
         try {
           const savedItem = await addRecordAndUpdateItem(item, event);
@@ -3481,7 +3648,8 @@
             currentItem = savedItem;
             currentEvents = [event, ...currentEvents].sort((a, b) => String(b.performedAt).localeCompare(String(a.performedAt)));
             portableJustImported = false;
-            $('#recordNote').value = '';
+            $('#recordNote').value = ''; resetRecordDate();
+            $('#recordNextNote').value = ''; $('#nextNoteOptions').open = false;
             renderDetail();
           }
           showToast(tr('recorded'), { tone: 'success', actionLabel: tr('undo'), duration: 5200, onAction: async () => { try { await deleteEvent(event.id); await reloadCurrentEvents(); showToast(tr('recordUndone')); } catch (error) { console.error(error); showToast(tr('recordFailed'), { tone: 'warning' }); } } });
@@ -3960,8 +4128,11 @@
         const actionLabel = value.actionLabel == null ? null : value.actionLabel;
         if (itemName !== null && (typeof itemName !== 'string' || !itemName.trim() || [...itemName].length > ITEM_NAME_MAX)) throw new Error('Invalid event item name');
         if (actionLabel !== null && (typeof actionLabel !== 'string' || !actionLabel.trim() || [...actionLabel].length > ACTION_MAX)) throw new Error('Invalid event action');
+        if (value.nextNote !== undefined && (typeof value.nextNote !== 'string' || [...value.nextNote].length > 500)) throw new Error('Invalid next note');
+        if (value.nextNoteDone !== undefined && (typeof value.nextNoteDone !== 'boolean' || (value.nextNoteDone && !value.nextNote?.trim()))) throw new Error('Invalid next note status');
         const source = typeof value.source === 'string' && ['manual', 'link', 'web-nfc'].includes(value.source) ? value.source : 'manual';
         return { id, itemId, performedAt: new Date(value.performedAt).toISOString(), note, source, createdAt: new Date(value.createdAt).toISOString(),
+          ...(value.nextNote ? { nextNote: value.nextNote } : {}), ...(value.nextNoteDone === true ? { nextNoteDone: true } : {}),
           ...(itemName === null ? {} : { itemName }), ...(actionLabel === null ? {} : { actionLabel }) };
       }
       function validateBackupDocument(value) {
@@ -4057,7 +4228,82 @@
           showToast(tr('qrSaveFailed'), { tone: 'warning' });
         }
       }
-      function clearPrintMode() { document.body.classList.remove('qr-print-mode'); }
+      function batchPrintPages(items, selected) {
+        if (!selected.size || selected.size > 24) throw new RangeError('Select 1–24 labels.');
+        const ordered = items.filter(item => selected.has(item.id));
+        if (ordered.length !== selected.size) throw new Error('Selection changed.');
+        const pages = [];
+        for (let i = 0; i < ordered.length; i += 6) pages.push(ordered.slice(i, i + 6));
+        return pages;
+      }
+      function buildBatchPrintLabel(item) {
+        const label = document.createElement('article'); label.className = 'batch-print-label';
+        const canvas = document.createElement('canvas');
+        drawQrCanvas(canvas, buildTagUrl(item), { cellSize: 4, marginModules: 4 });
+        const name = document.createElement('strong'); name.textContent = item.name;
+        const action = document.createElement('span'); action.textContent = item.actionLabel;
+        label.append(canvas, name, action);
+        return label;
+      }
+      function updateBatchControls() {
+        const count = batchSelection.size;
+        $('#batchCount').textContent = batchPreparing ? tr('batchBusy') : tr('batchCount', {count, pages: Math.ceil(count / 6)});
+        $('#printBatchLabels').disabled = batchPreparing || !count;
+        $('#batchSearch').disabled = batchPreparing;
+        for (const input of $('#batchChoices').querySelectorAll('input')) input.disabled = batchPreparing || (!input.checked && count >= 24);
+      }
+      function renderBatchChoices() {
+        const query = normalizeSearchText($('#batchSearch').value);
+        const list = $('#batchChoices'); list.replaceChildren();
+        let matches = 0;
+        for (const item of homeSnapshot.items) {
+          if (query && !normalizeSearchText(item.name + ' ' + item.actionLabel).includes(query)) continue;
+          if (++matches > 100) break;
+          const label = document.createElement('label'); label.className = 'batch-choice';
+          const input = document.createElement('input'); input.type = 'checkbox'; input.value = item.id; input.checked = batchSelection.has(item.id);
+          const copy = document.createElement('span'); copy.textContent = item.name;
+          const action = document.createElement('small'); action.textContent = item.actionLabel; copy.append(action);
+          label.append(input, copy); list.append(label);
+        }
+        $('#batchFilterStatus').textContent = !matches ? tr('batchEmpty') : matches > 100 ? tr('batchMore') : '';
+        updateBatchControls();
+      }
+      function openBatchLabels() {
+        batchGeneration++; batchPreparing = false; batchSelection.clear();
+        $('#batchSearch').value = ''; $('#batchError').textContent = '';
+        $('#batchLocalWarning').hidden = location.protocol !== 'file:';
+        renderBatchChoices(); $('#batchLabelDialog').showModal();
+      }
+      async function printBatchLabels() {
+        if (batchPreparing || !batchSelection.size) return;
+        const token = ++batchGeneration; batchPreparing = true; updateBatchControls();
+        const dialog = $('#batchLabelDialog'); $('#batchError').textContent = '';
+        const sheet = document.createDocumentFragment();
+        let failedName = '';
+        try {
+          for (const items of batchPrintPages(homeSnapshot.items, batchSelection)) {
+            const page = document.createElement('section'); page.className = 'batch-print-page';
+            for (const item of items) {
+              await new Promise(resolve => requestAnimationFrame(resolve));
+              if (!dialog.open || token !== batchGeneration) return;
+              failedName = item.name;
+              page.append(buildBatchPrintLabel(item));
+            }
+            sheet.append(page);
+          }
+          $('#batchPrintSheet').replaceChildren(sheet);
+          document.body.classList.add('batch-print-mode');
+          dialog.close();
+          window.print();
+        } catch (error) {
+          clearPrintMode();
+          if (dialog.open) $('#batchError').textContent = tr('batchFail', { name: failedName });
+          else showToast(tr('qrCreateFailed'), { tone: 'warning' });
+        } finally {
+          if (token === batchGeneration) { batchPreparing = false; updateBatchControls(); }
+        }
+      }
+      function clearPrintMode() { document.body.classList.remove('qr-print-mode', 'batch-print-mode'); $('#batchPrintSheet').replaceChildren(); }
       function printQrLabel() {
         if (!currentItem) return;
         try {
@@ -4096,9 +4342,34 @@
       }
 
       function bindUi() {
+        $('#openBatchLabels').addEventListener('click', openBatchLabels);
+        $('#closeBatchLabels').addEventListener('click', () => $('#batchLabelDialog').close());
+        $('#batchLabelDialog').addEventListener('close', () => { batchGeneration++; batchPreparing = false; });
+        $('#batchLabelDialog').addEventListener('click', event => {
+          const dialog = event.currentTarget;
+          if (event.target !== dialog) return;
+          const r = dialog.getBoundingClientRect();
+          if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
+        });
+        $('#batchSearch').addEventListener('input', renderBatchChoices);
+        $('#batchChoices').addEventListener('change', event => {
+          const input = event.target; if (batchPreparing || input.type !== 'checkbox') return;
+          if (input.checked && batchSelection.size < 24) batchSelection.add(input.value);
+          else { input.checked = false; batchSelection.delete(input.value); }
+          $('#batchError').textContent = ''; updateBatchControls();
+        });
+        $('#printBatchLabels').addEventListener('click', printBatchLabels);
         window.addEventListener('afterprint', clearPrintMode);
         // Keep one readily available action: use the dock only when the inline
         // button is not fully visible below the sticky header.
+        // A note losing focus must not put the dock under the pointer between
+        // pointerdown and pointerup, even if just a fraction of the button is clipped.
+        const holdInline = () => document.body.classList.add('inline-record-press');
+        const releaseInline = () => { if (document.body.classList.contains('inline-record-press')) requestAnimationFrame(() => document.body.classList.remove('inline-record-press')); };
+        $('#recordButton').addEventListener('pointerdown', holdInline);
+        window.addEventListener('pointerup', releaseInline, true);
+        window.addEventListener('pointercancel', releaseInline, true);
+        window.addEventListener('blur', releaseInline);
         if ('IntersectionObserver' in window) {
           const inline = $('#recordButton'), dock = $('#mobileRecordButton');
           const observer = new IntersectionObserver(entries => {
@@ -4133,6 +4404,21 @@
         $('#createCancelButton').addEventListener('click', async () => { await refreshHomeSummary(); showView('home'); });
         $('#createForm').addEventListener('submit', createItemFromForm);
         $('#detailBackButton').addEventListener('click', async () => { currentItem = null; currentItemId = null; currentEvents = []; portableJustImported = false; portableLocalPreferred = false; $('#recordNote').value = ''; await refreshHomeSummary(); showView('home'); });
+        const updateRecordDateChoice = () => {
+          $('#recordDateError').textContent = ''; $('#recordDateInput').removeAttribute('aria-invalid');
+          $('#recordDateInput').max = toLocalDateTimeInput(new Date());
+          if (currentItem) {
+            const when = renderRecordDate(), action = tr('recordButton', { action: currentItem.actionLabel });
+            const label = when ? tr('recordAtLabel', { action, when }) : action;
+            $('#recordButton').textContent = label; $('#mobileRecordButton').textContent = label;
+          }
+        };
+        $('#recordDateMode').addEventListener('change', updateRecordDateChoice);
+        $('#recordDateInput').addEventListener('input', updateRecordDateChoice);
+        $('#recordDateInput').addEventListener('focus', () => { $('#recordDateInput').max = toLocalDateTimeInput(new Date()); });
+        $('#finishNextNoteButton').addEventListener('click', finishNextNote);
+        $('#recordNextNote').addEventListener('focus', () => document.body.classList.add('record-note-active'));
+        $('#recordNextNote').addEventListener('blur', () => document.body.classList.remove('record-note-active'));
         $('#recordButton').addEventListener('click', recordCurrentItem); $('#mobileRecordButton').addEventListener('click', recordCurrentItem); $('#recordNote').addEventListener('focus', () => document.body.classList.add('record-note-active')); $('#recordNote').addEventListener('blur', () => document.body.classList.remove('record-note-active')); $('#copyUrlButton').addEventListener('click', copyTagUrl); $('#openUrlButton').addEventListener('click', openTagUrl); $('#saveQrButton').addEventListener('click', saveQrCode); $('#printLabelButton').addEventListener('click', printQrLabel); $('#nfcWriteButton').addEventListener('click', openNfcWriteDialog); $('#verifyNfcButton').addEventListener('click', () => { if (currentItem) openNfcReadDialog({ mode: 'verify', expectedItem: currentItem }); });
         const nfcReadDialog = $('#nfcReadDialog'); $('#nfcReadActionButton').addEventListener('click', handleNfcReadAction); $('#nfcReadCancelButton').addEventListener('click', () => closeNfcReadDialog({ canceled: true })); $('#closeNfcReadButton').addEventListener('click', () => closeNfcReadDialog({ canceled: true }));
         nfcReadDialog.addEventListener('cancel', event => { event.preventDefault(); closeNfcReadDialog({ canceled: true }); });

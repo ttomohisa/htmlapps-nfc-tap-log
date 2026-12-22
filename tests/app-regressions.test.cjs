@@ -242,7 +242,7 @@ test('Recent records keep saved labels with fallback for legacy events', () => {
 test('Opening a different tag clears only the previous item’s unsaved record note', async () => {
   const note = { value: 'Filter A only', focused: true, blur() { this.focused = false; } };
   const c = sandbox(['openItem'], { currentItemId: 'A', currentItem: {}, currentOpenSource: '', portableJustImported: false,
-    portableLocalPreferred: false, currentEvents: [], $: () => note, clearGlobalError() {}, getItem: async id => ({ id }),
+    portableLocalPreferred: false, currentEvents: [], $: () => note, clearGlobalError() {}, resetRecordDate() {}, getItem: async id => ({ id }),
     getEventsForItem: async () => [], renderDetail() {}, showView() {} });
   await c.openItem('A'); assert.equal(note.value, 'Filter A only'); assert.equal(note.focused, true);
   await c.openItem('B'); assert.equal(note.value, ''); assert.equal(note.focused, false);

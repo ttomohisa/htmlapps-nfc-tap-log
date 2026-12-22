@@ -57,6 +57,8 @@ Direct NFC reading/writing is different: Web NFC requires a supported browser an
 
 Opening an NFC tag or QR code never records the task automatically.
 
+For several labels at once, choose **Print QR labels** from the item list, select up to 24 items and print on A4 (six per page). Only the item name, action and QR are printed. Use the published HTTPS app for labels another phone will open.
+
 ## NFC and platform behavior
 
 Direct Web NFC is enabled only when all of the following are true:
@@ -77,6 +79,10 @@ Home works without NFC. It shows suggested timing, recent records, search, and s
 The default **Suggested timing** sort places past-interval items first, followed by items suggested for today and then upcoming items. Search matches the item name, action label, and local memo.
 
 If a Portable Tag URL uses an existing item ID but contains older item details than the copy edited in this browser, the browser-local item wins. NFC Tap Log does not silently overwrite local history or memos with stale tag data.
+
+## Notes for next time
+
+Open **Leave a note for next time**, enter what to prepare, then record the task. The newest handover by performed date stays beside the previous record until you mark it done or write a newer one. An ordinary record does not consume it. Completed notes remain in history. Undoing or deleting a record removes its handover too. Changing a record’s date can change which handover is newest. JSON backups include handovers; tag URLs, QR labels and history CSV do not. Older backups still restore.
 
 ## Backup and restore
 
@@ -166,7 +172,10 @@ Copyright © 2026 ttomohisa
 
 Licensed under the [MIT License](LICENSE).
 
-## v1.0.4
+## v1.1.0
+
+- By default **Record** saves the current time. Choose **Yesterday** or a specific local date and time to log an earlier task without editing history afterward. Future and invalid times are rejected.
+- Save or restore a JSON backup before switching browsers or clearing site data. The storage guidance is under **?** on phones and desktops.
 
 - Go straight to the item list or the item opened by a tag. On phones, the fixed record button appears when the in-page button scrolls away.
 - Recent records keep the name and action at the time of recording, even after renaming an item. Switching to another item clears the unsaved note; opening a link alone never records anything.

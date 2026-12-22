@@ -42,6 +42,12 @@ NFC Tap Log treats URL-fragment payloads as untrusted input. The app must:
 - Never auto-navigate to arbitrary URLs derived from tag data.
 - Treat tag URLs as public data and never encourage passwords or other secrets in tag fields.
 
+## What can leave this browser
+
+The NFC tag and QR code identify an item by its ID, name, action and optional interval. They do not contain item memos, record notes, next-time notes, or history. Batch printing places the selected names and actions on paper alongside these same QR codes; treat a printed label as public to anyone who can see it. Creating a label does not publish it online.
+
+JSON backups contain local records, including their notes and next-time notes. Keep exported JSON private and share it only with its intended recipient. Opening a tag on another device does not transfer these records.
+
 ## Dependency review
 
 Before adding or upgrading a package:
@@ -57,7 +63,7 @@ Before adding or upgrading a package:
 
 ## Web NFC reading and writing
 
-v1.0.0 reads and writes only the NFC Tap Log Portable Tag URL format. It is not a general free-form NFC reader/writer. QR generation encodes the same URL locally and does not send it to a QR service.
+NFC Tap Log reads and writes only its Portable Tag URL format. It is not a general free-form NFC reader/writer. QR generation encodes the same URL locally and does not send it to a QR service.
 
 - Direct NFC reading/writing is enabled only when `NDEFReader` is available in a secure top-level context.
 - Both scan and write operations are explicitly user initiated.

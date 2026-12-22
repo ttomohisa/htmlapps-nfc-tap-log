@@ -1,6 +1,11 @@
 # APP_SPEC.md
 
-## v1.0.4 — Recording workspace
+## v1.1.0 — Recording workspace
+
+- A recorded handover belongs to its event, not the tag or the item memo. Display only the newest event with a nonempty handover, ordered by performed time, creation time and stable ID. Completing it hides the prompt without deleting its text; ordinary records do not consume it. An earlier handover is not displayed in place of a completed newer one. Reopening the same item does not create an event.
+
+- The brand title has one typographic style in Japanese and English. The desktop local-processing badge remains outside the header, in its original position. Informational storage/retention copy appears in Help, not as separate cards on Home.
+- A new record defaults to Now. Yesterday refers to the previous local calendar day; a custom local time must be real and not in the future. The event stores the actual performed time and a separate creation timestamp. The latest performed event, not the last insertion, determines elapsed days and next suggested timing. Undo affects only the newly added event.
 
 - Enter the home list or the deep-linked item directly, without a repeated introduction. Keep the NFC icon, item groups, status colors, input boundaries, and phone record bar. When the in-page record button is fully visible, hide the duplicate fixed bar; bring it back when the button scrolls away.
 - Do not show the version in the header. Desktop footer: version, MIT License and repository. Keep version, license and the actual UTC build time in the final Help disclosure on all screens.
@@ -24,7 +29,7 @@
 ## 1. Product identity
 
 - **Name:** NFC Tap Log
-- **Version:** v1.0.4
+- **Version:** v1.1.0
 - **Repository:** `ttomohisa/htmlapps-nfc-tap-log`
 - **One-sentence purpose:** Turn a tag URL attached to a physical object into a shortcut for checking the previous maintenance/routine date and recording the next action locally.
 - **Primary users:** Individuals recording lightweight recurring work such as cleaning, replacement, inspection, watering, and replenishment.
@@ -238,6 +243,7 @@ id
 itemId
 performedAt
 note
+nextNote? / nextNoteDone?
 source
 createdAt
 ```
@@ -302,6 +308,8 @@ QR code ─┘
 
 The QR preview is generated locally. Saving creates a PNG on the device. Printing uses a print-only label layout with the item name, action label, and QR code. QR generation does not create a log event.
 
+From the Home list, **Print QR labels** opens a searchable item picker. Selections survive filtering and reset when closed. A batch holds 1–24 labels, six per A4 portrait page; each prints only the name, action and four-module-quiet-zone QR containing the same Portable Tag URL as the individual label. Item/record/next-time memos and history are excluded. Generation errors stop the whole batch instead of silently omitting a label. A file URL warning is shown before printing from a downloaded copy. The original single-item label remains available.
+
 The QR code is not a secret. Anyone who can see/scan it can obtain the embedded tag URL and its portable display fields.
 
 ## 16. In-app help
@@ -324,7 +332,7 @@ JSON backup shape:
 ```json
 {
   "formatVersion": 1,
-  "app": { "slug": "nfc-tap-log", "version": "1.0.0" },
+  "app": { "slug": "nfc-tap-log", "version": "1.1.0" },
   "exportedAt": "ISO-8601 timestamp",
   "items": [],
   "events": []

@@ -1,5 +1,7 @@
 // Runs in an isolated CI Chromium. Uses ordinary controls; never requests or simulates NFC hardware.
 import assert from 'node:assert/strict';
+import { checkRecordOptions } from './browser-record-options.mjs';
+import { checkBatchLabels } from './browser-batch-labels.mjs';
 import http from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +19,8 @@ const browser = await chromium.launch({ headless: true });
 const base = `http://127.0.0.1:${server.address().port}`;
 await mkdir('test-results', { recursive: true });
 try {
+  await checkBatchLabels(browser, base);
+  await checkRecordOptions(browser, base);
   for (const viewport of [{ width: 1280, height: 900 }, { width: 320, height: 640 }]) {
     const context = await browser.newContext({ viewport, locale: 'en-US', acceptDownloads: true });
     const page = await context.newPage();
@@ -136,7 +140,7 @@ try {
     assert.equal(await page.locator('#languageButton').textContent(), 'EN');
     assert.equal(await page.locator('#languageButton').getAttribute('aria-label'), '英語に切り替え');
     await page.locator('#helpButton').click();
-    await page.locator('#helpDialog .dialog-note').scrollIntoViewIfNeeded();
+    await page.locator('#helpDialog [data-i18n=helpNoteStorage]').scrollIntoViewIfNeeded();
     const helpGeometry = await page.locator('#helpDialog').boundingBox();
     assert.ok(helpGeometry.y >= 0 && helpGeometry.y + helpGeometry.height <= viewport.height + 1);
     await page.keyboard.press('Escape');
