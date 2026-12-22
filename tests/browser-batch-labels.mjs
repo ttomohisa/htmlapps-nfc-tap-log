@@ -8,8 +8,11 @@ export async function checkBatchLabels(browser, base) {
     const items = Array.from({length:25}, (_,i) => ({ id:'batch_id_' + String(i + 1).padStart(2, '0'), name:'Filter '+String(i+1).padStart(2, '0'), actionLabel:'Changed', memo:'PRIVATE_TEST_MEMO', createdAt:t, updatedAt:t }));
     const backup = {formatVersion:1,app:{slug:'nfc-tap-log',version:'1.0.3'},exportedAt:t,items,events:[]};
     await page.goto(base);
+    await page.locator('#emptyCreateButton').waitFor({state:'visible'});
     await page.locator('#restoreFileInput').setInputFiles({name:'batch.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
     await page.locator('#applyRestoreButton').click();
+    await page.locator('#restoreDialog').waitFor({state:'hidden'});
+    await page.waitForFunction(() => document.querySelector('#dataItemCount').textContent === '25');
     await page.locator('#openBatchLabels').click();
     const choices = page.locator('#batchChoices input');
     assert.equal(await choices.count(),25);
@@ -34,8 +37,25 @@ export async function checkBatchLabels(browser, base) {
     assert.equal(await pages.nth(1).locator('canvas').count(),1);
     assert.equal((await page.locator('#batchPrintSheet').textContent()).includes('PRIVATE_TEST_MEMO'),false);
     assert.deepEqual(await page.locator('.batch-print-label strong').allTextContents(),items.slice(0,7).map(i=>i.name));
+    await page.emulateMedia({media:'print'});
+    // Use print CSS on a page-width viewport; the actual PDF page count is checked separately below.
+    await page.setViewportSize({width:794,height:1123});
+    const geometry=await pages.first().evaluate(sheet => {
+      const origin=sheet.getBoundingClientRect();
+      return Array.from(sheet.querySelectorAll('.batch-print-label'), label => {
+        const { x,y,width,height }=label.getBoundingClientRect();
+        return { x:x-origin.x,y:y-origin.y,width,height };
+      });
+    });
+    for(let i=0;i<6;i++) {
+      assert.ok(geometry[i].width>0 && geometry[i].height>0);
+      if(i%2) assert.ok(geometry[i].x>=geometry[i-1].x+geometry[i-1].width, 'Columns do not overlap');
+      if(i>=2) assert.ok(geometry[i].y>=geometry[i-2].y+geometry[i-2].height, 'Printed rows do not overlap');
+    }
+    await page.setViewportSize({width:320,height:640});
     const pdf=await page.pdf({path:'test-results/batch-labels.pdf',preferCSSPageSize:true,printBackground:true});
     assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,2,'7 QR labels fit two actual PDF pages');
+    await page.emulateMedia({media:'screen'});
     await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
     assert.equal(await page.locator('.batch-print-label').count(),0);
     assert.equal(await page.locator('#itemsPanel').isVisible(),true);

@@ -872,9 +872,14 @@
       body.batch-print-mode { page: batch-labels; margin: 0; padding: 0; background: white; min-height: 0; }
       body.batch-print-mode > :not(#batchPrintSheet) { display: none !important; }
       body.batch-print-mode #batchPrintSheet { display: block; }
-      .batch-print-page { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 84mm; gap: 4mm; break-after: page; }
+      /* One unsplittable 260mm sheet, inside the A4 content area (273mm).
+         Fixed slots avoid grid fragmentation moving several rows onto the same print coordinates. */
+      .batch-print-page { position: relative; height: 260mm; break-inside: avoid; break-after: page; }
       .batch-print-page:last-child { break-after: auto; }
-      .batch-print-label { display: flex; flex-direction: column; align-items: center; gap: 1.5mm; padding: 2mm 3mm; border: .25mm dashed #888; text-align: center; color: #111; break-inside: avoid; }
+      .batch-print-label { position: absolute; top: 0; left: 0; width: calc((100% - 4mm) / 2); height: 84mm; display: flex; flex-direction: column; align-items: center; gap: 1.5mm; padding: 2mm 3mm; border: .25mm dashed #888; text-align: center; color: #111; break-inside: avoid; }
+      .batch-print-label:nth-child(even) { left: auto; right: 0; }
+      .batch-print-label:nth-child(n+3) { top: 88mm; }
+      .batch-print-label:nth-child(n+5) { top: 176mm; }
       .batch-print-label canvas { flex: none; width: 40mm; height: 40mm; image-rendering: pixelated; }
       .batch-print-label strong, .batch-print-label span { max-width: 100%; overflow-wrap: anywhere; line-height: 1.25; }
       .batch-print-label strong { font-size: 11pt; }
