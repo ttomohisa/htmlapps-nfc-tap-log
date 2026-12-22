@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## [1.0.4]
+
+- Start with the item or list, not a second page title. Distinguish saving an item from writing a physical tag, and keep phone controls close to the record.
+- Use the shared About disclosure and desktop footer. Keep the NFC mark, grouping, focus indicators and due-state colors.
+- Fix recent history labels after renaming, prevent notes from carrying over across tags, and prevent stale recording tabs from reverting settings or recreating deleted items.
+
+## [1.0.3]
+
+- Record event label snapshots and preserve them in CSV and JSON; store each record and timestamp atomically. Handle tag URLs opened in the current tab and reject conflicting merge restores.
 
 - Add a quiet, on-page JSON backup reminder after 10 records or 30 days, with a seven-day snooze stored locally. Only an initiated JSON download updates the reminder baseline; the browser cannot verify files retained on disk.
 

@@ -86,19 +86,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .version-badge {
-      display: inline-flex;
-      align-items: center;
-      margin-left: 7px;
-      padding: 1px 6px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      color: var(--muted);
-      background: var(--surface-muted);
-      font-size: 11px;
-      font-weight: 650;
-      vertical-align: 2px;
-    }
     .brand-meta {
       margin: 2px 0 0;
       color: var(--muted);
@@ -853,10 +840,6 @@
       .qr-actions .button { flex: 1 1 160px; }
     }
 
-    @media (max-width: 420px) {
-      .version-badge { display: table; margin: 3px 0 0; vertical-align: baseline; }
-    }
-
     @media print {
       body.qr-print-mode { background: #fff !important; }
       body.qr-print-mode * { visibility: hidden !important; }
@@ -878,7 +861,36 @@
     }
   @media (max-width: 720px) { body > footer { display: none; } }
     #helpDialog .help-build { margin-top:20px; padding-top:12px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; overflow-wrap:anywhere; }
-    #helpDialog .help-build .build-grid { grid-template-columns:minmax(0,1fr); }
+    .footer-inner { display:flex; align-items:center; justify-content:space-between; gap:12px; border-top:1px solid var(--line); padding-top:12px; }
+    .footer-inner a { color:inherit; text-underline-offset:3px; }
+    #helpDialog .help-build details { border:0; border-radius:0; box-shadow:none; }
+    #helpDialog .help-build summary { display:flex; align-items:center; gap:8px; padding:8px 2px; font-size:13px; color:var(--text); }
+    #helpDialog .help-build summary::-webkit-details-marker { display:none; }
+    #helpDialog .help-build summary::after { content:""; width:7px; height:7px; margin-left:auto; margin-right:6px; border-right:1.7px solid; border-bottom:1.7px solid; transform:rotate(45deg); }
+    #helpDialog .help-build details[open] summary::after { transform:rotate(225deg); }
+    .about-icon { width:19px; height:19px; flex:none; }
+    .help-build dl { margin:8px 2px; }
+    .help-build dl div { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:3px 12px; padding:4px 0; }
+    .help-build dd { margin:0; color:var(--text); }
+    .header-actions .local-badge { margin:0; align-self:center; }
+    .field-error:empty { display:none; }
+    .back-link, #detailBackButton { white-space:nowrap; }
+    .data-options, .data-danger-details { border:0; border-top:1px solid var(--line); border-radius:0; box-shadow:none; }
+    @media (max-width:720px) {
+      .detail-hero { grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+      .detail-tools { justify-content:flex-end; }
+      .metric-grid { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.85fr); gap:5px; margin-top:14px; }
+      .metric, .home-stat { padding:8px; }
+      .metric:last-child, .home-stat:last-child { grid-column:auto; }
+      .metric-value { font-size:13px; }
+      .home-overview { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+      .home-stat span { line-height:1.35; }
+      #detailView > .top-actions { width:auto; justify-self:start; }
+      .history-action, .compact-button { min-height:44px; min-width:44px; }
+    }
+    @media (pointer:coarse) and (orientation:landscape) and (max-height:520px) {
+      body > footer, .header-actions .local-badge { display:none; }
+    }
 </style>
 </head>
 <body>
@@ -889,11 +901,16 @@
           <img id="appBrandIcon" src="__APP_ICON_DATA_URI__" alt="">
         </div>
         <div class="brand-copy">
-          <p class="brand-name"><span id="brandName">NFC Tap Log</span><span class="version-badge" id="versionBadge">v1.0.3</span></p>
+          <h1 class="brand-name" id="brandName">NFC Tap Log</h1>
           <p class="brand-meta" data-i18n="brandMeta">NFCタグで、作業履歴を記録</p>
         </div>
       </div>
       <div class="header-actions">
+        <div class="local-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-5"/></svg>
+        <span data-i18n="localBadge">完全ローカル処理</span>
+      </div>
+
         <button class="language-button" id="languageButton" type="button" aria-label="英語に切り替え" title="英語に切り替え">EN</button>
         <button class="icon-button header-icon-button" id="helpButton" type="button" data-i18n-title="helpTitle" data-i18n-aria-label="helpTitle" title="使い方と注意事項" aria-label="使い方と注意事項">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.35 2.35 0 1 1 3.72 1.9c-.92.67-1.52 1.12-1.52 2.1"/><path d="M12 17h.01"/></svg>
@@ -903,17 +920,6 @@
   </header>
 
   <main class="main">
-    <section class="page-intro" aria-labelledby="heroTitle">
-      <div>
-        <h2 id="heroTitle" data-i18n="introTitle">NFCやQRから作業の記録を開く</h2>
-        <p data-i18n="lead">前回の掃除や交換の日付を確認して、作業が終わったら記録できます。</p>
-      </div>
-      <div class="local-badge">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-5"/></svg>
-        <span data-i18n="localBadge">完全ローカル処理</span>
-      </div>
-    </section>
-
     <div id="globalNotice" class="notice error" role="alert" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></svg>
       <p id="globalNoticeText"></p>
@@ -937,10 +943,10 @@
               <text x="31" y="42" fill="currentColor" stroke="none" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="800" text-anchor="middle" letter-spacing=".5">NFC</text>
             </svg>
           </div>
-          <h2 data-i18n="emptyTitle">最初のタグを作る</h2>
-          <p data-i18n="emptyBody">エアコンの掃除や浄水器の交換など、「最後にいつやったか」を残したい物を登録します。</p>
+          <h2 data-i18n="emptyTitle">最後にいつ作業した？</h2>
+          <p data-i18n="emptyBody">フィルターの掃除や電池交換など、前回いつ作業したかを残せます。NFCタグがなくても使えます。</p>
           <div class="nfc-read-button-row">
-            <button class="button primary" id="emptyCreateButton" type="button" data-i18n="createFirst">最初のタグを作る</button>
+            <button class="button primary" id="emptyCreateButton" type="button" data-i18n="createFirst">記録するものを登録</button>
             <button class="button secondary" id="emptyNfcReadButton" type="button" hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v14"/><path d="M5 8c5.5 1.5 9.5 5.5 11 11"/><path d="M5 13c3 1 5 3 6 6"/><path d="M16.5 5.5h3v3"/></svg><span data-i18n="readNfc">NFCタグを読む</span>
             </button>
@@ -959,7 +965,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v14"/><path d="M5 8c5.5 1.5 9.5 5.5 11 11"/><path d="M5 13c3 1 5 3 6 6"/><path d="M16.5 5.5h3v3"/></svg><span data-i18n="readNfc">NFCタグを読む</span>
             </button>
             <button class="button primary" id="newItemButton" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="newTag">新しいタグ</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="newTag">アイテムを追加</span>
             </button>
           </div>
         </div>
@@ -1079,8 +1085,8 @@
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h2 data-i18n="createTitle">新しいタグ</h2>
-            <p data-i18n="createBody">1つの物と、そこで記録したい1つの行動を設定します。</p>
+            <h2 data-i18n="createTitle">アイテムを追加</h2>
+            <p data-i18n="createBody">物の名前と、繰り返し記録したい作業を入力します。</p>
           </div>
           <button class="button secondary back-link" id="createBackButton" type="button" data-i18n="back">戻る</button>
         </div>
@@ -1094,7 +1100,7 @@
           <div class="field">
             <label for="actionLabel" data-i18n="actionLabel">記録する内容</label>
             <input class="text-input" id="actionLabel" name="action" type="text" maxlength="40" autocomplete="off" required data-i18n-placeholder="actionPlaceholder" placeholder="掃除した">
-            <small data-i18n="actionHint">ボタンに「掃除したことを記録」のように表示されます。</small>
+            <small data-i18n="actionHint">「掃除した」「交換した」など、作業に合う言葉を入力してください。</small>
             <div class="field-error" id="actionError"></div>
           </div>
           <div class="field">
@@ -1114,7 +1120,7 @@
           <p class="url-warning" data-i18n="secretWarning">タグURLは秘密情報ではありません。パスワードや機密情報は入力しないでください。</p>
           <div class="form-actions">
             <button class="button secondary" id="createCancelButton" type="button" data-i18n="cancel">キャンセル</button>
-            <button class="button primary" id="createSubmitButton" type="submit" data-i18n="createTag">タグを作る</button>
+            <button class="button primary" id="createSubmitButton" type="submit" data-i18n="createTag">登録する</button>
           </div>
         </form>
       </div>
@@ -1162,7 +1168,6 @@
         <div class="record-note-wrap">
           <label for="recordNote" data-i18n="recordNoteLabel">今回のメモ（任意）</label>
           <textarea class="memo-input record-note" id="recordNote" maxlength="500" data-i18n-placeholder="recordNotePlaceholder" placeholder="状態や交換品などを残せます"></textarea>
-          <small data-i18n="recordNoteHint">空欄のままでも記録できます。</small>
         </div>
         <button class="button primary full record-button" id="recordButton" type="button"></button>
       </div>
@@ -1257,7 +1262,7 @@
     </div>
   </section>
 
-  <footer><span id="footerName">NFC Tap Log</span> · MIT License · <span data-i18n="footer">タップの記録はブラウザー内で完結</span></footer>
+  <footer><div class="footer-inner"><span><span id="footerVersion"></span> · MIT License</span><a href="https://github.com/ttomohisa/htmlapps-nfc-tap-log" target="_blank" rel="noopener noreferrer">GitHub</a></div></footer>
   <div class="app-toast" id="appToast" role="status" aria-live="polite" aria-atomic="true" data-tone="default">
     <span class="app-toast-message" id="appToastMessage"></span>
     <button class="app-toast-action" id="appToastAction" type="button" hidden></button>
@@ -1436,7 +1441,7 @@
       <!-- APP:HELP:BEGIN -->
       <h3 data-i18n="helpBasicsTitle">基本操作</h3>
       <ol>
-        <li data-i18n="helpStep1">「新しいタグ」で、物の名前と「掃除した」などの記録内容を登録します。</li>
+        <li data-i18n="helpStep1">「アイテムを追加」で、物の名前と「掃除した」などの記録内容を登録します。</li>
         <li data-i18n="helpStep2">生成されたタグURLをNFCタグへ書くか、QRコードを読み取ると、その物の記録画面を開けます。</li>
         <li data-i18n="helpStep3">実際に作業をしたあと、記録ボタンを押します。URLを開いただけでは記録されません。</li>
       </ol>
@@ -1445,19 +1450,20 @@
       <p data-i18n="helpPrivacyBody">アイテムと履歴はこのブラウザー内に保存され、このアプリからサーバーへ送信されません。</p>
       <h3 data-i18n="helpNotesTitle">注意事項</h3>
       <ul>
-        <li data-i18n="helpNoteStorage">ブラウザーのサイトデータを削除すると記録も消える場合があります。大切な記録は、データ管理からJSONバックアップを保存してください。</li>
+        <li data-i18n="helpNoteStorage">ブラウザーのサイトデータを削除すると記録も消える場合があります。大切な記録は「バックアップ・書き出し」からJSONで保存してください。</li>
         <li data-i18n="helpNoteSecret">タグURLは秘密ではありません。パスワードや機密情報を名前・記録内容へ入れないでください。</li>
         <li data-i18n="helpNoteNfc">対応するAndroidブラウザーでは、HTTPS版からNFCタグを読み書きできます。iPhone SafariなどではURLタグまたはQRコードから同じ画面を開けます。</li>
       </ul>
-      <p class="dialog-note" data-i18n="helpOffline">配布HTMLは実行時CDNや外部APIを使いません。ユーザーの記録データは完全ローカル処理です。</p>
+      <p class="dialog-note" data-i18n="helpOffline">記録はこのブラウザーに残ります。別の端末に移すにはJSONバックアップを使ってください。</p>
       <!-- APP:HELP:END -->
       <section class="help-build"><details>
-        <summary data-i18n="buildInfo">ビルド情報</summary>
-        <div class="build-grid">
-          <div class="build-item"><span data-i18n="appVersion">アプリバージョン</span><strong id="buildVersion">—</strong></div>
-          <div class="build-item"><span data-i18n="builtAt">生成日時</span><strong id="builtAt">—</strong></div>
-          <div class="build-item"><span data-i18n="dependencies">内包依存数</span><strong id="dependencyCount">0</strong></div>
-        </div>
+        <summary><svg class="about-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg><span data-i18n="buildInfo">アプリ情報</span></summary>
+        <dl>
+          <div><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">—</dd></div>
+          <div><dt data-i18n="appLicense">ライセンス</dt><dd>MIT License</dd></div>
+          <div><dt data-i18n="dependencies">同梱ライブラリ</dt><dd id="dependencyCount">0</dd></div>
+          <div><dt data-i18n="builtAt">生成日時（UTC）</dt><dd id="builtAt">—</dd></div>
+        </dl>
       </details></section>
     </div>
   </dialog>
@@ -2845,21 +2851,21 @@
 
           helpTitle: '使い方と注意事項', close: '閉じる',
           helpBasicsTitle: '基本操作',
-          helpStep1: '「新しいタグ」で、物の名前と「掃除した」などの記録内容を登録します。',
+          helpStep1: '「アイテムを追加」で、物の名前と「掃除した」などの記録内容を登録します。',
           helpStep2: '生成されたタグURLをNFCタグへ書くか、QRコードを読み取ると、その物の記録画面を開けます。',
           helpStep3: '実際に作業をしたあと、記録ボタンを押します。URLを開いただけでは記録されません。',
           helpPrivacyTitle: 'プライバシー', helpPrivacyBody: 'アイテムと履歴はこのブラウザー内に保存され、このアプリからサーバーへ送信されません。',
-          helpNotesTitle: '注意事項', helpNoteStorage: 'ブラウザーのサイトデータを削除すると記録も消える場合があります。大切な記録は、データ管理からJSONバックアップを保存してください。',
+          helpNotesTitle: '注意事項', helpNoteStorage: 'ブラウザーのサイトデータを削除すると記録も消える場合があります。大切な記録は「バックアップ・書き出し」からJSONで保存してください。',
           helpNoteSecret: 'タグURLは秘密ではありません。パスワードや機密情報を名前・記録内容へ入れないでください。',
           helpNoteNfc: '対応するAndroidブラウザーでは、HTTPS版からNFCタグを読み書きできます。iPhone Safariや非対応ブラウザーでは、既にURLを書き込んだタグをOSから開くかQRコードを利用してください。',
-          helpOffline: '配布HTMLは実行時CDNや外部APIを使いません。ユーザーの記録データは完全ローカル処理です。',
+          helpOffline: '記録はこのブラウザーに残ります。別の端末に移すにはJSONバックアップを使ってください。',
           introTitle: 'NFCやQRから作業の記録を開く', lead: '前回の掃除や交換の日付を確認して、作業が終わったら記録できます。', localBadge: '完全ローカル処理',
-          loading: '端末内の記録を読み込んでいます…', emptyTitle: '最初のタグを作る', emptyBody: 'エアコンの掃除や浄水器の交換など、「最後にいつやったか」を残したい物を登録します。', createFirst: '最初のタグを作る',
-          itemsTitle: '記録するもの', itemsCount: '{count}件をこのブラウザーに保存', itemsFilteredCount: '{total}件中 {count}件を表示', newTag: '新しいタグ', homeOverviewLabel: 'ホームの概要', overdueItems: '目安超過', dueTodayItems: '今日が目安', recentWeekRecords: '7日以内の記録', searchItems: '検索', searchItemsPlaceholder: '名前・記録内容・メモ', sortItems: '並び順', sortPriority: '目安優先', sortRecent: '最近記録した順', sortUpdated: '最近更新した順', sortName: '名前順', noMatchingItems: '一致するアイテムがありません', noMatchingItemsBody: '検索語を変えると、保存済みのアイテムを再表示できます。', recentRecordsTitle: '最近の記録', recentRecordsBody: 'このブラウザーに保存した直近5件です。', localCardTitle: '記録の保存先', localCardBody: '名前や履歴はこのブラウザーに保存され、アプリからサーバーへ送信されません。', scopeCardTitle: '記録を残しておくには', scopeCardBody: 'ブラウザーのデータを消すと記録が失われることがあります。必要な記録はJSONで保存してください。', dataManagementTitle: 'バックアップ・書き出し', dataManagementBody: '記録を書き出したり、別端末へ移すためのバックアップを保存・復元できます。', dataSavedHere: 'このブラウザーの記録', backupReminderTitle: 'バックアップの確認', backupReminderNoExport: '履歴が{count}件あります。JSONバックアップを書き出すと、別のブラウザーでも復元できます。', backupReminderNoExportAge: '最初の記録から30日以上経過しています。必要な記録はJSONバックアップで保存してください。', backupReminderNewRecords: '前回のJSONバックアップ書き出しから、履歴が{count}件増えました。', backupReminderElapsed: '前回のJSONバックアップ書き出しから30日以上経過しています。', backupReminderSave: 'バックアップを保存', backupReminderLater: 'あとで', backupReminderLaterTitle: '7日間非表示にします', dataBackupTitle: '記録を保存', dataBackupDescription: 'アイテムと履歴をまとめて保存します。', dataRestoreTitle: 'バックアップを復元', dataRestoreDescription: '保存したJSONファイルから記録を戻します。', dataCsvTitle: '履歴をCSVで保存', dataCsvDescription: '表計算ソフトで確認したいときに。', dataFilenameOptions: '保存ファイル名を変更', dataDangerSummary: '記録をすべて削除', dataSummaryLabel: '保存データの概要', dataItems: 'アイテム', dataEvents: '履歴', exportCsv: 'CSVを保存', exportJson: 'バックアップを保存', restoreJson: 'ファイルを選択', dataExportNote: 'CSVは履歴確認用です。記録を移すにはJSONバックアップを使ってください。', deleteAllTitle: 'このブラウザーの記録を削除', deleteAllBody: 'アイテムと履歴を削除します。元に戻せません。', deleteAllData: 'すべて削除', csvSaved: '履歴CSVを保存しました', jsonSaved: 'JSONバックアップを保存しました', noHistoryForCsv: 'CSVへ書き出す履歴がありません。', backupExportFailed: 'バックアップを書き出せませんでした。', restoreFileInvalid: 'このバックアップを読み込めません。ファイル形式か内容を確認してください。', restoreFileTooLarge: 'バックアップファイルが大きすぎます。25 MB以下のJSONを選んでください。', restoreDialogTitle: 'バックアップを復元', restoreSummaryLabel: 'バックアップの内容', restoreFileMeta: '{date} に書き出し', restoreModeTitle: '復元方法を選んでください。', restoreMergeTitle: '追加する', restoreMergeBody: '現在のデータを残して追加します。同じIDのアイテムと履歴は現在のデータを優先します。', restoreReplaceTitle: '置き換える', restoreReplaceBody: '現在のアイテムと履歴を削除して、このバックアップだけに置き換えます。', restoreAction: '復元する', restoreReplaceConfirmTitle: '現在の記録を置き換えますか？', restoreReplaceConfirmBody: 'このブラウザーの現在のアイテムと履歴を削除して、選択したバックアップに置き換えます。', restoreReplaceConfirm: '置き換える', restoreSucceeded: '{items}件のアイテム・{events}件の履歴を復元しました', restoreMerged: '追加しました：アイテム {items}件、履歴 {events}件', restoreFailed: 'バックアップを復元できませんでした。', restoreItemConflict: '同じIDで名前・作業内容・目安が異なるアイテムがあります。履歴を混ぜないため、追加を中止しました。別のブラウザーへ復元して内容を確認してください。', deleteAllConfirmTitle: 'すべての記録を削除しますか？', deleteAllConfirmBody: 'このブラウザーに保存したすべてのアイテムと履歴を削除します。この操作は元に戻せません。', deleteAllConfirm: 'すべて削除', allDataDeleted: 'すべてのアイテムと履歴を削除しました', deleteAllFailed: '記録を削除できませんでした。',
-          createTitle: '新しいタグ', createBody: '1つの物と、そこで記録したい1つの行動を設定します。', back: '戻る', cancel: 'キャンセル', createTag: 'タグを作る', nameLabel: '名前', namePlaceholder: 'エアコンフィルター', nameHint: 'タグを開いたときに分かる短い名前がおすすめです。', actionLabel: '記録する内容', actionPlaceholder: '掃除した', actionHint: 'ボタンに「掃除したことを記録」のように表示されます。', intervalLabel: '目安', daysUnit: '日ごと（任意）', intervalHint: '目安値は詳細画面とタグURLに反映されます。', memoLabel: 'メモ', memoPlaceholder: 'リビング（任意）', memoHint: 'メモはこの端末だけに保存され、タグURLには入りません。', secretWarning: 'タグURLは秘密情報ではありません。パスワードや機密情報は入力しないでください。',
+          loading: '端末内の記録を読み込んでいます…', emptyTitle: '最後にいつ作業した？', emptyBody: 'フィルターの掃除や電池交換など、前回いつ作業したかを残せます。NFCタグがなくても使えます。', createFirst: '記録するものを登録',
+          itemsTitle: '記録するもの', itemsCount: '{count}件をこのブラウザーに保存', itemsFilteredCount: '{total}件中 {count}件を表示', newTag: 'アイテムを追加', homeOverviewLabel: 'ホームの概要', overdueItems: '目安超過', dueTodayItems: '今日が目安', recentWeekRecords: '7日以内の記録', searchItems: '検索', searchItemsPlaceholder: '名前・記録内容・メモ', sortItems: '並び順', sortPriority: '目安優先', sortRecent: '最近記録した順', sortUpdated: '最近更新した順', sortName: '名前順', noMatchingItems: '一致するアイテムがありません', noMatchingItemsBody: '検索語を変えると、保存済みのアイテムを再表示できます。', recentRecordsTitle: '最近の記録', recentRecordsBody: 'このブラウザーに保存した直近5件です。', localCardTitle: '記録の保存先', localCardBody: '名前や履歴はこのブラウザーに保存され、アプリからサーバーへ送信されません。', scopeCardTitle: '記録を残しておくには', scopeCardBody: 'ブラウザーのデータを消すと記録が失われることがあります。必要な記録はJSONで保存してください。', dataManagementTitle: 'バックアップ・書き出し', dataManagementBody: '記録を書き出したり、別端末へ移すためのバックアップを保存・復元できます。', dataSavedHere: 'このブラウザーの記録', backupReminderTitle: 'バックアップの確認', backupReminderNoExport: '履歴が{count}件あります。JSONバックアップを書き出すと、別のブラウザーでも復元できます。', backupReminderNoExportAge: '最初の記録から30日以上経過しています。必要な記録はJSONバックアップで保存してください。', backupReminderNewRecords: '前回のJSONバックアップ書き出しから、履歴が{count}件増えました。', backupReminderElapsed: '前回のJSONバックアップ書き出しから30日以上経過しています。', backupReminderSave: 'バックアップを保存', backupReminderLater: 'あとで', backupReminderLaterTitle: '7日間非表示にします', dataBackupTitle: '記録を保存', dataBackupDescription: 'アイテムと履歴をまとめて保存します。', dataRestoreTitle: 'バックアップを復元', dataRestoreDescription: '保存したJSONファイルから記録を戻します。', dataCsvTitle: '履歴をCSVで保存', dataCsvDescription: '表計算ソフトで確認したいときに。', dataFilenameOptions: '保存ファイル名を変更', dataDangerSummary: '記録をすべて削除', dataSummaryLabel: '保存データの概要', dataItems: 'アイテム', dataEvents: '履歴', exportCsv: 'CSVを保存', exportJson: 'バックアップを保存', restoreJson: 'ファイルを選択', dataExportNote: 'CSVは履歴確認用です。記録を移すにはJSONバックアップを使ってください。', deleteAllTitle: 'このブラウザーの記録を削除', deleteAllBody: 'アイテムと履歴を削除します。元に戻せません。', deleteAllData: 'すべて削除', csvSaved: '履歴CSVを保存しました', jsonSaved: 'JSONバックアップを保存しました', noHistoryForCsv: 'CSVへ書き出す履歴がありません。', backupExportFailed: 'バックアップを書き出せませんでした。', restoreFileInvalid: 'このバックアップを読み込めません。ファイル形式か内容を確認してください。', restoreFileTooLarge: 'バックアップファイルが大きすぎます。25 MB以下のJSONを選んでください。', restoreDialogTitle: 'バックアップを復元', restoreSummaryLabel: 'バックアップの内容', restoreFileMeta: '{date} に書き出し', restoreModeTitle: '復元方法を選んでください。', restoreMergeTitle: '追加する', restoreMergeBody: '現在のデータを残して追加します。同じIDのアイテムと履歴は現在のデータを優先します。', restoreReplaceTitle: '置き換える', restoreReplaceBody: '現在のアイテムと履歴を削除して、このバックアップだけに置き換えます。', restoreAction: '復元する', restoreReplaceConfirmTitle: '現在の記録を置き換えますか？', restoreReplaceConfirmBody: 'このブラウザーの現在のアイテムと履歴を削除して、選択したバックアップに置き換えます。', restoreReplaceConfirm: '置き換える', restoreSucceeded: '{items}件のアイテム・{events}件の履歴を復元しました', restoreMerged: '追加しました：アイテム {items}件、履歴 {events}件', restoreFailed: 'バックアップを復元できませんでした。', restoreItemConflict: '同じIDで名前・作業内容・目安が異なるアイテムがあります。履歴を混ぜないため、追加を中止しました。別のブラウザーへ復元して内容を確認してください。', deleteAllConfirmTitle: 'すべての記録を削除しますか？', deleteAllConfirmBody: 'このブラウザーに保存したすべてのアイテムと履歴を削除します。この操作は元に戻せません。', deleteAllConfirm: 'すべて削除', allDataDeleted: 'すべてのアイテムと履歴を削除しました', deleteAllFailed: '記録を削除できませんでした。',
+          createTitle: 'アイテムを追加', createBody: '物の名前と、繰り返し記録したい作業を入力します。', back: '戻る', cancel: 'キャンセル', createTag: '登録する', nameLabel: '名前', namePlaceholder: 'エアコンフィルター', nameHint: 'タグを開いたときに分かる短い名前がおすすめです。', actionLabel: '記録する内容', actionPlaceholder: '掃除した', actionHint: '「掃除した」「交換した」など、作業に合う言葉を入力してください。', intervalLabel: '目安', daysUnit: '日ごと（任意）', intervalHint: '目安値は詳細画面とタグURLに反映されます。', memoLabel: 'メモ', memoPlaceholder: 'リビング（任意）', memoHint: 'メモはこの端末だけに保存され、タグURLには入りません。', secretWarning: 'タグURLは秘密情報ではありません。パスワードや機密情報は入力しないでください。',
           requiredName: '名前を入力してください。', requiredAction: '記録する内容を入力してください。', invalidInterval: '目安は1〜3650日の整数で入力してください。', createFailed: 'アイテムを作成できませんでした。', created: 'タグを作成しました',
           backToList: '一覧へ', portableImported: 'タグURLからこの端末に追加しました', portableLocalPreferred: 'この端末で編集した情報を表示しています', lastRecord: '前回', elapsed: '前回から', recordCount: '記録回数', noRecord: 'まだ記録なし', today: '今日', daysAgo: '{count}日前', oneDayAgo: '1日前', countTimes: '{count}回', intervalValue: '目安 {count}日ごと', noInterval: '目安なし', suggestedTiming: '次の目安', statusNoInterval: '目安なし', statusNoIntervalNote: '必要なら「編集」から目安日数を設定できます。', statusNoRecord: 'まだ記録がありません', statusNoRecordNote: '最初の記録後に、次の目安を計算します。', statusInDays: 'あと{count}日', statusInOneDay: 'あと1日', statusDueToday: '今日が目安です', statusOverdue: '目安を{count}日過ぎています', statusFromLastRecord: '前回の記録から計算しています。',
-          recordHintFirst: '作業が終わったら、下のボタンで最初の記録を残します。', recordHintPrevious: '前回の記録を確認してから、今回の作業を記録します。', recordButton: '「{action}」ことを記録', recording: '記録中…', recorded: '記録しました', recordFailed: '記録を保存できませんでした。',
+          recordStale: 'ほかの画面でこのアイテムが変更または削除されました。一覧から開き直してください。', recordHintFirst: '作業が終わったら、下のボタンで最初の記録を残します。', recordHintPrevious: '前回の記録を確認してから、今回の作業を記録します。', recordButton: '「{action}」を記録', recording: '記録中…', recorded: '記録しました', recordFailed: '記録を保存できませんでした。',
           recordNoteLabel: '今回のメモ（任意）', recordNotePlaceholder: '状態や交換品などを残せます', recordNoteHint: '空欄のままでも記録できます。', undo: '元に戻す', recordUndone: '記録を元に戻しました',
           itemMemoTitle: 'この端末のメモ', historyTitle: '履歴', historyBody: '新しい順に表示します。日時・メモはあとから編集できます。', historyEmpty: 'まだ履歴はありません。', editRecord: '履歴を編集', deleteRecord: '履歴を削除', recordDeleted: '履歴を削除しました', recordRestored: '履歴を元に戻しました', editRecordTitle: '履歴を編集', recordDateLabel: '日時', recordNoteEditLabel: 'メモ', invalidRecordDate: '日時を入力してください。', recordUpdated: '履歴を更新しました', recordUpdateFailed: '履歴を更新できませんでした。',
           editItem: '編集', editItemTitle: 'アイテムを編集', saveChanges: '変更を保存', deleteItem: 'アイテムを削除', editTagUrlNote: '名前・記録内容・目安を変えると、この画面に表示するタグURLも変わります。', itemUpdated: 'アイテムを更新しました', itemUpdateFailed: 'アイテムを更新できませんでした。', deleteItemTitle: 'アイテムを削除しますか？', deleteItemMessage: 'このアイテムとすべての履歴を削除します。この操作は元に戻せません。', deleteItemConfirm: '削除する', itemDeleted: 'アイテムを削除しました', itemDeleteFailed: 'アイテムを削除できませんでした。',
@@ -2870,7 +2876,7 @@
           nfcWriteDialogTitle: 'NFCタグへ書き込む', nfcWritePayloadLabel: '書き込むURL', nfcOverwriteWarning: '既にNDEFデータが入っているタグでは、その内容を上書きします。', technicalDetails: '詳細情報', startNfcWrite: '書き込みを開始', nfcReadyTitle: '書き込む準備', nfcReadyBody: '開始するとNFCの利用許可が求められる場合があります。その後、スマートフォンをNFCタグへ近づけてください。', nfcWaitingTitle: 'NFCタグを近づけてください', nfcWaitingBody: '書き込みが完了するまで、スマートフォンをタグへ近づけたままにしてください。', nfcSuccessTitle: '書き込みました', nfcSuccessBody: 'このNFCタグをタップすると、現在のアイテム画面を開けます。', nfcWriteSuccess: 'NFCタグへ書き込みました', nfcErrorTitle: '書き込めませんでした', nfcErrorPermission: 'NFCの利用が許可されませんでした。ブラウザーの権限を確認して、もう一度試してください。', nfcErrorUnsupported: 'この端末またはブラウザーではNFC書き込みを利用できません。NFCが有効かも確認してください。', nfcErrorUnreadable: 'NFCを利用できません。端末のNFC設定やブラウザー設定を確認してください。', nfcErrorNetwork: '書き込み途中でタグが離れた、容量が不足している、または書き込みできないタグの可能性があります。', nfcErrorGeneric: 'NFCタグへ書き込めませんでした。タグを近づけたまま、もう一度試してください。', tryAgain: 'もう一度試す', done: '完了', nfcCanceled: 'NFC書き込みをキャンセルしました', nfcUnavailableToast: 'この環境ではNFCの直接読み書きを利用できません。',
           malformedTag: 'タグURLを読み込めませんでした。内容が壊れているか、このバージョンに対応していません。', storageUnavailable: '端末内の保存領域を利用できません。このブラウザー設定では記録を保存できない可能性があります。', unknownItem: 'アイテムが見つかりません。',
           confirmTitle: '確認', confirmAction: '実行する',
-          buildInfo: 'ビルド情報', appVersion: 'アプリバージョン', builtAt: '生成日時', dependencies: '内包依存数', footer: 'タップの記録はブラウザー内で完結'
+          buildInfo: 'アプリ情報', appVersion: 'バージョン', appLicense: 'ライセンス', builtAt: '生成日時（UTC）', dependencies: '同梱ライブラリ', footer: 'タップの記録はブラウザー内で完結'
         },
         en: {
           brandMeta: 'Log routine work with NFC tags',
@@ -2878,15 +2884,15 @@
           helpExport: 'Edit the filename before saving CSV, JSON, or QR images. Extensions are adjusted automatically. CSV text that could be interpreted as a formula receives a leading apostrophe. Original records and JSON backups stay unchanged.',
           helpTitle: 'How to use & notes', close: 'Close',
 
-          helpBasicsTitle: 'Basics', helpStep1: 'Use New tag to register an object and an action such as “Cleaned”.', helpStep2: 'Write the generated URL to an NFC tag or scan its QR code to open the item screen.', helpStep3: 'After doing the real task, press the record button. Opening the URL alone never creates an event.',
-          helpPrivacyTitle: 'Privacy', helpPrivacyBody: 'Items and history are stored in this browser and are not sent to a server by this app.', helpNotesTitle: 'Notes', helpNoteStorage: 'Clearing browser site data can remove your records. Use Data management to save a JSON backup of important records.', helpNoteSecret: 'Tag URLs are not secret. Do not put passwords or sensitive information in item/action fields.', helpNoteNfc: 'On a compatible Android browser, the HTTPS version can read and write NFC tags. On iPhone Safari or unsupported browsers, open a prepared URL tag through the OS or scan the QR code instead.', helpOffline: 'The distributed HTML uses no runtime CDN or external API. User record data is processed fully locally.',
+          helpBasicsTitle: 'Basics', helpStep1: 'Use Add item to register an object and an action such as “Cleaned”.', helpStep2: 'Write the generated URL to an NFC tag or scan its QR code to open the item screen.', helpStep3: 'After doing the real task, press the record button. Opening the URL alone never creates an event.',
+          helpPrivacyTitle: 'Privacy', helpPrivacyBody: 'Items and history are stored in this browser and are not sent to a server by this app.', helpNotesTitle: 'Notes', helpNoteStorage: 'Clearing browser site data can remove your records. Use Backup & export to save a JSON backup of important records.', helpNoteSecret: 'Tag URLs are not secret. Do not put passwords or sensitive information in item/action fields.', helpNoteNfc: 'On a compatible Android browser, the HTTPS version can read and write NFC tags. On iPhone Safari or unsupported browsers, open a prepared URL tag through the OS or scan the QR code instead.', helpOffline: 'Records stay in this browser. To move them to another device, use a JSON backup.',
           introTitle: 'Open work records with NFC or QR', lead: 'Check when you last cleaned or replaced something, then record the next job.', localBadge: 'Fully local processing',
-          loading: 'Loading local records…', emptyTitle: 'Create your first tag', emptyBody: 'Register something where you want to remember the last cleaning, replacement, inspection, or similar action.', createFirst: 'Create first tag',
-          itemsTitle: 'Items', itemsCount: '{count} saved in this browser', itemsFilteredCount: 'Showing {count} of {total}', newTag: 'New tag', homeOverviewLabel: 'Home overview', overdueItems: 'Past interval', dueTodayItems: 'Suggested today', recentWeekRecords: 'Records in 7 days', searchItems: 'Search', searchItemsPlaceholder: 'Name, action, or memo', sortItems: 'Sort', sortPriority: 'Suggested timing', sortRecent: 'Recently recorded', sortUpdated: 'Recently updated', sortName: 'Name', noMatchingItems: 'No matching items', noMatchingItemsBody: 'Change the search text to show your saved items again.', recentRecordsTitle: 'Recent records', recentRecordsBody: 'The five most recent records saved in this browser.', localCardTitle: 'Where records are stored', localCardBody: 'Names and history are stored in this browser. The app does not upload them.', scopeCardTitle: 'Keep a copy of your records', scopeCardBody: 'Clearing browser data can erase records. Save a JSON backup when you need to keep them.', dataManagementTitle: 'Backup & export', dataManagementBody: 'Export records, or save and restore a backup when moving data to another browser or device.', dataSavedHere: 'Saved in this browser', backupReminderTitle: 'Backup check', backupReminderNoExport: 'There are {count} records. A JSON backup lets you restore them in another browser.', backupReminderNoExportAge: 'It has been over 30 days since the first record. Save a JSON backup if you need to keep the data.', backupReminderNewRecords: '{count} records have been added since your last JSON backup download.', backupReminderElapsed: 'More than 30 days have passed since your last JSON backup download.', backupReminderSave: 'Save backup', backupReminderLater: 'Later', backupReminderLaterTitle: 'Hide for 7 days', dataBackupTitle: 'Save records', dataBackupDescription: 'Save all items and history in one file.', dataRestoreTitle: 'Restore a backup', dataRestoreDescription: 'Restore records from a saved JSON file.', dataCsvTitle: 'Export history as CSV', dataCsvDescription: 'For checking records in a spreadsheet.', dataFilenameOptions: 'Change download filenames', dataDangerSummary: 'Delete all records', dataSummaryLabel: 'Saved data summary', dataItems: 'Items', dataEvents: 'Records', exportCsv: 'Save CSV', exportJson: 'Save backup', restoreJson: 'Choose file', dataExportNote: 'CSV is for reviewing history. Use a JSON backup to move records.', deleteAllTitle: 'Delete records in this browser', deleteAllBody: 'Deletes items and history. This cannot be undone.', deleteAllData: 'Delete all', csvSaved: 'History CSV saved', jsonSaved: 'JSON backup saved', noHistoryForCsv: 'There is no history to export to CSV.', backupExportFailed: 'Could not export the backup.', restoreFileInvalid: 'Could not read this backup. Check the file format and contents.', restoreFileTooLarge: 'The backup file is too large. Choose a JSON file up to 25 MB.', restoreDialogTitle: 'Restore backup', restoreSummaryLabel: 'Backup contents', restoreFileMeta: 'Exported {date}', restoreModeTitle: 'Choose how to restore this backup.', restoreMergeTitle: 'Add to current data', restoreMergeBody: 'Keeps current data and adds new IDs. Current items and records win when an ID already exists.', restoreReplaceTitle: 'Replace current data', restoreReplaceBody: 'Deletes current items and history, then replaces them with this backup.', restoreAction: 'Restore', restoreReplaceConfirmTitle: 'Replace current records?', restoreReplaceConfirmBody: 'This deletes the items and history currently saved in this browser and replaces them with the selected backup.', restoreReplaceConfirm: 'Replace', restoreSucceeded: 'Restored {items} items and {events} records', restoreMerged: 'Added {items} items and {events} records', restoreFailed: 'Could not restore the backup.', restoreItemConflict: 'An item with the same ID has different name, action or interval settings. Nothing was added to avoid mixing histories. Restore in a separate browser to review the differences.', deleteAllConfirmTitle: 'Delete all records?', deleteAllConfirmBody: 'This deletes every item and history record saved in this browser. This action cannot be undone.', deleteAllConfirm: 'Delete all', allDataDeleted: 'All items and history deleted', deleteAllFailed: 'Could not delete the records.',
-          createTitle: 'New tag', createBody: 'Set one physical item and one action to record there.', back: 'Back', cancel: 'Cancel', createTag: 'Create tag', nameLabel: 'Name', namePlaceholder: 'Air conditioner filter', nameHint: 'Use a short name that is easy to recognize when the tag opens.', actionLabel: 'Action to record', actionPlaceholder: 'Cleaned', actionHint: 'The button will say something like “Record Cleaned”.', intervalLabel: 'Suggested interval', daysUnit: 'days (optional)', intervalHint: 'This value appears on the detail screen and in the tag URL.', memoLabel: 'Memo', memoPlaceholder: 'Living room (optional)', memoHint: 'The memo stays only on this device and is not included in the tag URL.', secretWarning: 'The tag URL is not secret. Do not enter passwords or sensitive information.',
+          loading: 'Loading local records…', emptyTitle: 'When did you last do it?', emptyBody: 'Keep track of filter cleanings, battery changes, or other routine work. You don’t need an NFC tag to start.', createFirst: 'Add an item',
+          itemsTitle: 'Items', itemsCount: '{count} saved in this browser', itemsFilteredCount: 'Showing {count} of {total}', newTag: 'Add item', homeOverviewLabel: 'Home overview', overdueItems: 'Past interval', dueTodayItems: 'Suggested today', recentWeekRecords: 'Records in 7 days', searchItems: 'Search', searchItemsPlaceholder: 'Name, action, or memo', sortItems: 'Sort', sortPriority: 'Suggested timing', sortRecent: 'Recently recorded', sortUpdated: 'Recently updated', sortName: 'Name', noMatchingItems: 'No matching items', noMatchingItemsBody: 'Change the search text to show your saved items again.', recentRecordsTitle: 'Recent records', recentRecordsBody: 'The five most recent records saved in this browser.', localCardTitle: 'Where records are stored', localCardBody: 'Names and history are stored in this browser. The app does not upload them.', scopeCardTitle: 'Keep a copy of your records', scopeCardBody: 'Clearing browser data can erase records. Save a JSON backup when you need to keep them.', dataManagementTitle: 'Backup & export', dataManagementBody: 'Export records, or save and restore a backup when moving data to another browser or device.', dataSavedHere: 'Saved in this browser', backupReminderTitle: 'Backup check', backupReminderNoExport: 'There are {count} records. A JSON backup lets you restore them in another browser.', backupReminderNoExportAge: 'It has been over 30 days since the first record. Save a JSON backup if you need to keep the data.', backupReminderNewRecords: '{count} records have been added since your last JSON backup download.', backupReminderElapsed: 'More than 30 days have passed since your last JSON backup download.', backupReminderSave: 'Save backup', backupReminderLater: 'Later', backupReminderLaterTitle: 'Hide for 7 days', dataBackupTitle: 'Save records', dataBackupDescription: 'Save all items and history in one file.', dataRestoreTitle: 'Restore a backup', dataRestoreDescription: 'Restore records from a saved JSON file.', dataCsvTitle: 'Export history as CSV', dataCsvDescription: 'For checking records in a spreadsheet.', dataFilenameOptions: 'Change download filenames', dataDangerSummary: 'Delete all records', dataSummaryLabel: 'Saved data summary', dataItems: 'Items', dataEvents: 'Records', exportCsv: 'Save CSV', exportJson: 'Save backup', restoreJson: 'Choose file', dataExportNote: 'CSV is for reviewing history. Use a JSON backup to move records.', deleteAllTitle: 'Delete records in this browser', deleteAllBody: 'Deletes items and history. This cannot be undone.', deleteAllData: 'Delete all', csvSaved: 'History CSV saved', jsonSaved: 'JSON backup saved', noHistoryForCsv: 'There is no history to export to CSV.', backupExportFailed: 'Could not export the backup.', restoreFileInvalid: 'Could not read this backup. Check the file format and contents.', restoreFileTooLarge: 'The backup file is too large. Choose a JSON file up to 25 MB.', restoreDialogTitle: 'Restore backup', restoreSummaryLabel: 'Backup contents', restoreFileMeta: 'Exported {date}', restoreModeTitle: 'Choose how to restore this backup.', restoreMergeTitle: 'Add to current data', restoreMergeBody: 'Keeps current data and adds new IDs. Current items and records win when an ID already exists.', restoreReplaceTitle: 'Replace current data', restoreReplaceBody: 'Deletes current items and history, then replaces them with this backup.', restoreAction: 'Restore', restoreReplaceConfirmTitle: 'Replace current records?', restoreReplaceConfirmBody: 'This deletes the items and history currently saved in this browser and replaces them with the selected backup.', restoreReplaceConfirm: 'Replace', restoreSucceeded: 'Restored {items} items and {events} records', restoreMerged: 'Added {items} items and {events} records', restoreFailed: 'Could not restore the backup.', restoreItemConflict: 'An item with the same ID has different name, action or interval settings. Nothing was added to avoid mixing histories. Restore in a separate browser to review the differences.', deleteAllConfirmTitle: 'Delete all records?', deleteAllConfirmBody: 'This deletes every item and history record saved in this browser. This action cannot be undone.', deleteAllConfirm: 'Delete all', allDataDeleted: 'All items and history deleted', deleteAllFailed: 'Could not delete the records.',
+          createTitle: 'Add item', createBody: 'Name the item and the task you want to record.', back: 'Back', cancel: 'Cancel', createTag: 'Save item', nameLabel: 'Name', namePlaceholder: 'Air conditioner filter', nameHint: 'Use a name you’ll recognize when you open the item.', actionLabel: 'Action to record', actionPlaceholder: 'Cleaned', actionHint: 'For example, “Cleaned” or “Replaced”.', intervalLabel: 'Suggested interval', daysUnit: 'days (optional)', intervalHint: 'This value appears on the detail screen and in the tag URL.', memoLabel: 'Memo', memoPlaceholder: 'Living room (optional)', memoHint: 'The memo stays only on this device and is not included in the tag URL.', secretWarning: 'The tag URL is not secret. Do not enter passwords or sensitive information.',
           requiredName: 'Enter a name.', requiredAction: 'Enter an action.', invalidInterval: 'Enter an integer from 1 to 3650 days.', createFailed: 'Could not create the item.', created: 'Tag created',
           backToList: 'Items', portableImported: 'Added to this browser from a tag URL', portableLocalPreferred: 'Showing information edited in this browser', lastRecord: 'Last record', elapsed: 'Elapsed', recordCount: 'Records', noRecord: 'No records yet', today: 'Today', daysAgo: '{count} days ago', oneDayAgo: '1 day ago', countTimes: '{count}', intervalValue: 'Every {count} days', noInterval: 'No interval', suggestedTiming: 'Suggested timing', statusNoInterval: 'No interval', statusNoIntervalNote: 'Set an interval from Edit if you want timing guidance.', statusNoRecord: 'No records yet', statusNoRecordNote: 'The next suggested time will be calculated after the first record.', statusInDays: '{count} days to go', statusInOneDay: '1 day to go', statusDueToday: 'Today is the suggested time', statusOverdue: '{count} days past the suggested interval', statusFromLastRecord: 'Calculated from the latest record.',
-          recordHintFirst: 'When the task is done, use the button below to create the first record.', recordHintPrevious: 'Check the previous record, then record this task when it is done.', recordButton: 'Record “{action}”', recording: 'Recording…', recorded: 'Recorded', recordFailed: 'Could not save the record.',
+          recordHintFirst: 'When the task is done, use the button below to create the first record.', recordHintPrevious: 'Check the previous record, then record this task when it is done.', recordButton: 'Record “{action}”', recording: 'Recording…', recorded: 'Recorded', recordStale: 'This item changed or was deleted in another tab. Open it again from the list.', recordFailed: 'Could not save the record.',
           recordNoteLabel: 'Note for this record (optional)', recordNotePlaceholder: 'Condition, replacement part, etc.', recordNoteHint: 'You can record without a note.', undo: 'Undo', recordUndone: 'Record undone',
           itemMemoTitle: 'Memo on this device', historyTitle: 'History', historyBody: 'Newest first. Dates and notes can be edited later.', historyEmpty: 'No history yet.', editRecord: 'Edit record', deleteRecord: 'Delete record', recordDeleted: 'Record deleted', recordRestored: 'Record restored', editRecordTitle: 'Edit record', recordDateLabel: 'Date & time', recordNoteEditLabel: 'Note', invalidRecordDate: 'Enter a valid date and time.', recordUpdated: 'Record updated', recordUpdateFailed: 'Could not update the record.',
           editItem: 'Edit', editItemTitle: 'Edit item', saveChanges: 'Save changes', deleteItem: 'Delete item', editTagUrlNote: 'Changing the name, action, or interval also changes the tag URL shown on this screen.', itemUpdated: 'Item updated', itemUpdateFailed: 'Could not update the item.', deleteItemTitle: 'Delete this item?', deleteItemMessage: 'This deletes the item and all of its history. This action cannot be undone.', deleteItemConfirm: 'Delete', itemDeleted: 'Item deleted', itemDeleteFailed: 'Could not delete the item.',
@@ -2897,7 +2903,7 @@
           nfcWriteDialogTitle: 'Write to NFC tag', nfcWritePayloadLabel: 'URL to write', nfcOverwriteWarning: 'If the tag already contains NDEF data, that content will be overwritten.', technicalDetails: 'Technical details', startNfcWrite: 'Start writing', nfcReadyTitle: 'Ready to write', nfcReadyBody: 'Starting may ask for NFC permission. Then hold the phone close to the NFC tag.', nfcWaitingTitle: 'Hold an NFC tag near the phone', nfcWaitingBody: 'Keep the phone close to the tag until writing finishes.', nfcSuccessTitle: 'Tag written', nfcSuccessBody: 'Tapping this NFC tag will open the current item screen.', nfcWriteSuccess: 'NFC tag written', nfcErrorTitle: 'Could not write the tag', nfcErrorPermission: 'NFC permission was not granted. Check the browser permission and try again.', nfcErrorUnsupported: 'NFC writing is unavailable on this device or browser. Also check that NFC is enabled.', nfcErrorUnreadable: 'NFC is unavailable. Check the device NFC setting and browser settings.', nfcErrorNetwork: 'The tag may have moved away during writing, be too small, or not be writable.', nfcErrorGeneric: 'Could not write to the NFC tag. Keep the tag close and try again.', tryAgain: 'Try again', done: 'Done', nfcCanceled: 'NFC writing canceled', nfcUnavailableToast: 'Direct NFC reading/writing is unavailable in this environment.',
           malformedTag: 'Could not read the tag URL. It may be damaged or unsupported by this version.', storageUnavailable: 'Local storage is unavailable. This browser configuration may not be able to save records.', unknownItem: 'Item not found.',
           confirmTitle: 'Confirm', confirmAction: 'Continue',
-          buildInfo: 'Build information', appVersion: 'App version', builtAt: 'Built at', dependencies: 'Embedded dependencies', footer: 'Tap records stay in the browser'
+          buildInfo: 'About this app', appVersion: 'Version', appLicense: 'License', builtAt: 'Built at (UTC)', dependencies: 'Bundled libraries', footer: 'Tap records stay in the browser'
         }
       };
 
@@ -3067,7 +3073,7 @@
         $('#languageButton').setAttribute('aria-label', $('#languageButton').title);
         document.title = language === 'ja' ? (APP_CONFIG.nameJa || APP_CONFIG.name) : APP_CONFIG.name;
         $('#brandName').textContent = APP_CONFIG.name;
-        $('#footerName').textContent = APP_CONFIG.name;
+        $('#footerVersion').textContent = `v${APP_CONFIG.version}`;
         if (currentItem) renderDetail();
         if ($('#nfcReadDialog').open) renderNfcReadDialog();
         if ($('#nfcWriteDialog').open) renderNfcWriteDialog();
@@ -3108,9 +3114,20 @@
       // History and the item's updated timestamp must commit together.
       async function addRecordAndUpdateItem(item, event) {
         const tx = db.transaction(['items', 'events'], 'readwrite');
-        tx.objectStore('events').add(event);
-        tx.objectStore('items').put(item);
+        const items = tx.objectStore('items');
+        const read = items.get(item.id);
+        let stale = false, savedItem;
+        read.onsuccess = () => {
+          const latest = read.result;
+          // Never recreate a deleted item or log under a label the user did not see.
+          if (!latest || latest.name !== item.name || latest.actionLabel !== item.actionLabel) { stale = true; return; }
+          tx.objectStore('events').add(event);
+          savedItem = { ...latest, updatedAt: item.updatedAt };
+          items.put(savedItem);
+        };
         await txDone(tx);
+        if (stale) throw Object.assign(new Error('Item changed or removed'), { code: 'ITEM_STALE' });
+        return savedItem;
       }
       // Existing events may predate per-event name/action snapshots. Freeze their
       // previous labels in the same transaction as an item edit.
@@ -3302,8 +3319,8 @@
       function makeRecentRow(event, item) {
         const row = document.createElement('div'); row.className = 'recent-row'; row.tabIndex = 0; row.setAttribute('role', 'button'); row.dataset.itemId = item.id;
         const copy = document.createElement('div');
-        const title = document.createElement('p'); title.className = 'recent-title'; title.textContent = item.name;
-        const action = document.createElement('p'); action.className = 'recent-action'; action.textContent = item.actionLabel;
+        const title = document.createElement('p'); title.className = 'recent-title'; title.textContent = event.itemName ?? item.name;
+        const action = document.createElement('p'); action.className = 'recent-action'; action.textContent = event.actionLabel ?? item.actionLabel;
         copy.append(title, action);
         if (event.note) { const note = document.createElement('p'); note.className = 'recent-note'; note.textContent = event.note; copy.append(note); }
         const time = document.createElement('div'); time.className = 'recent-time'; time.textContent = formatDate(event.performedAt);
@@ -3404,7 +3421,9 @@
         clearGlobalError();
         try {
           const item = await getItem(id); if (!item) { showGlobalError(tr('unknownItem')); showView('home'); return; }
-          currentItemId = id; currentItem = item; currentOpenSource = source; portableJustImported = imported; portableLocalPreferred = localPreferred; currentEvents = await getEventsForItem(id); renderDetail(); showView('detail');
+          const events = await getEventsForItem(id);
+          if (currentItemId !== id) { const note = $('#recordNote'); note.value = ''; note.blur(); }
+          currentItemId = id; currentItem = item; currentOpenSource = source; portableJustImported = imported; portableLocalPreferred = localPreferred; currentEvents = events; renderDetail(); showView('detail');
         } catch (error) { console.error(error); showGlobalError(tr('storageUnavailable')); showView('home'); }
       }
       async function reloadCurrentEvents() {
@@ -3454,16 +3473,16 @@
         const event = { id: randomId(12), itemId: item.id, itemName: item.name, actionLabel: item.actionLabel, performedAt: now, note: $('#recordNote').value.trim(), source: currentOpenSource, createdAt: now };
         recordBusy = true; renderDetail();
         try {
-          await addRecordAndUpdateItem(item, event);
+          const savedItem = await addRecordAndUpdateItem(item, event);
           if (currentItem?.id === item.id) {
-            currentItem = item;
+            currentItem = savedItem;
             currentEvents = [event, ...currentEvents].sort((a, b) => String(b.performedAt).localeCompare(String(a.performedAt)));
             portableJustImported = false;
             $('#recordNote').value = '';
             renderDetail();
           }
           showToast(tr('recorded'), { tone: 'success', actionLabel: tr('undo'), duration: 5200, onAction: async () => { try { await deleteEvent(event.id); await reloadCurrentEvents(); showToast(tr('recordUndone')); } catch (error) { console.error(error); showToast(tr('recordFailed'), { tone: 'warning' }); } } });
-        } catch (error) { console.error(error); lastRecordAttemptAt = 0; showToast(tr('recordFailed'), { tone: 'warning' }); }
+        } catch (error) { if (error.code !== 'ITEM_STALE') console.error(error); lastRecordAttemptAt = 0; showToast(tr(error.code === 'ITEM_STALE' ? 'recordStale' : 'recordFailed'), { tone: 'warning' }); }
         finally { recordBusy = false; renderDetail(); }
       }
       function openItemEdit() {
@@ -4116,7 +4135,7 @@
       async function initialize() {
         $('#csvFilename').value = `nfc-tap-log-history-${new Date().toISOString().slice(0, 10)}`;
         $('#jsonFilename').value = `nfc-tap-log-backup-${safeFileTimestamp()}`;
-        bindUi(); $('#versionBadge').textContent = `v${APP_CONFIG.version}`; $('#buildVersion').textContent = APP_CONFIG.version; $('#builtAt').textContent = BUILD_MANIFEST.generatedAtUtc || '—'; $('#dependencyCount').textContent = String(BUILD_MANIFEST.dependencies?.length || 0); applyLanguage();
+        bindUi(); $('#buildVersion').textContent = APP_CONFIG.version; $('#builtAt').textContent = BUILD_MANIFEST.generatedAtUtc || '—'; $('#dependencyCount').textContent = String(BUILD_MANIFEST.dependencies?.length || 0); applyLanguage();
         try { db = await openDatabase(); }
         catch (error) { console.error(error); showGlobalError(tr('storageUnavailable')); $('#loadingView').hidden = true; $('#homeView').hidden = false; $('#emptyPanel').hidden = false; $('#emptyCreateButton').disabled = true; return; }
         renderNfcReadAvailability();

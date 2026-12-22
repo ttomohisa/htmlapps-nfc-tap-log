@@ -25,14 +25,11 @@ try {
     page.on('request', request => { if (!request.url().startsWith(base) && !request.url().startsWith('data:') && !request.url().startsWith('blob:') && !request.url().startsWith('file:')) externalRequests.push(request.url()); });
     await page.goto(base, { waitUntil: 'networkidle' });
     await page.locator('#emptyCreateButton').waitFor({ state: 'visible' });
-    assert.equal(await page.locator('#versionBadge').textContent(), `v${appConfig.version}`);
-    const geometry = await page.evaluate(() => {
-      const badge = document.querySelector('#versionBadge').getBoundingClientRect();
-      const brand = document.querySelector('.brand-copy').getBoundingClientRect();
-      return { width: innerWidth, content: document.documentElement.scrollWidth, badgeRight: badge.right, brandRight: brand.right };
-    });
-    assert.ok(geometry.content <= geometry.width, JSON.stringify(geometry));
-    assert.ok(geometry.badgeRight <= geometry.brandRight + 1, JSON.stringify(geometry));
+    assert.equal(await page.locator('#footerVersion').textContent(), `v${appConfig.version}`);
+    assert.equal(await page.locator('header #versionBadge').count(), 0);
+    assert.equal(await page.locator('header h1').textContent(), 'NFC Tap Log');
+    assert.equal(await page.locator('footer').isVisible(), viewport.width > 720);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     for (const id of ['languageButton', 'helpButton']) {
       const box = await page.locator(`#${id}`).boundingBox();
       assert.ok(box.width >= 44 && box.height >= 44, `${id}: 44px hit target`);
@@ -85,6 +82,37 @@ try {
     await page.locator('#applyRestoreButton').click();
     await page.locator('#restoreDialog').waitFor({ state: 'hidden' });
     assert.equal(await page.locator('#dataItemCount').textContent(), '3');
+    // Compare two live tabs on the same origin, using only synthetic items.
+    const tagB = page.locator('#itemList [data-item-id="fixture_item02"]');
+    await tagB.click(); await page.locator('#detailName').filter({ hasText: 'Kitchen filter' }).waitFor(); const urlB = await page.locator('#tagUrlOutput').textContent();
+    await page.locator('#detailBackButton').click();
+    const tagA = page.locator('#itemList [data-item-id="fixture_item01"]');
+    await tagA.click(); await page.locator('#detailName').filter({ hasText: '=1+1' }).waitFor();
+    await page.locator('#recordNote').fill('A only');
+    await page.evaluate(url => { location.hash = new URL(url).hash; }, urlB);
+    await page.locator('#detailName').filter({ hasText: 'Kitchen filter' }).waitFor();
+    assert.equal(await page.locator('#recordNote').inputValue(), '');
+    assert.equal(await page.locator('.history-row').count(), 1, 'Opening a tag is not a record');
+    const second = await context.newPage(); await second.goto(urlB);
+    await second.locator('#editItemButton').click(); await second.locator('#editActionLabel').fill('Changed from second tab');
+    await second.locator('#itemEditForm [type=submit]').click(); await second.locator('#itemEditDialog').waitFor({ state: 'hidden' });
+    const recordControl = viewport.width < 721 ? '#mobileRecordButton' : '#recordButton';
+    await page.locator(recordControl).click();
+    await page.locator('#appToastMessage').filter({ hasText: 'Open it again' }).waitFor();
+    assert.equal(await page.locator('.history-row').count(), 1);
+    await page.locator('#detailBackButton').click();
+    assert.equal(await page.locator('#recentRecordsList [data-item-id="fixture_item02"] .recent-action').textContent(), 'Replaced');
+    await tagB.click(); await page.locator('#appToast.show').waitFor({ state: 'hidden' });
+    await second.locator('#editItemButton').click();
+    await second.locator('#deleteItemButton').click(); await second.locator('#appConfirmOk').click();
+    await second.locator('#homeView').waitFor(); await second.close();
+    await page.locator(recordControl).click();
+    await page.locator('#appToastMessage').filter({ hasText: 'Open it again' }).waitFor();
+    await page.locator('#detailBackButton').click();
+    await page.locator('#homeView').waitFor();
+    assert.equal(await tagB.count(), 0, 'Recording in the original tab must not recreate a deleted item');
+    await selectFile('maintenance-backup.json'); await page.locator('#applyRestoreButton').click();
+    await page.locator('#restoreDialog').waitFor({ state: 'hidden' });
     await selectFile('maintenance-backup.json');
     await page.locator('#restoreModeReplace').check(); await page.locator('#applyRestoreButton').click();
     await page.locator('#appConfirmCancel').click();
@@ -160,7 +188,7 @@ try {
     for (const url of [base + '/compressed', ...['../dist/index.html', '../nfc-tap-log.html', '../dist/index.self-extract.html'].map(relative => new URL(relative, import.meta.url).href)]) {
       await page.goto(url, { waitUntil: 'networkidle' });
       await page.locator('#homeView').waitFor({ state: 'visible' });
-      assert.equal(await page.locator('#versionBadge').textContent(), `v${appConfig.version}`);
+      assert.equal(await page.locator('#footerVersion').textContent(), `v${appConfig.version}`);
       assert.equal(await page.locator('#globalNotice').isVisible(), false);
       await page.locator('#helpButton').click();
       await page.keyboard.press('Escape');

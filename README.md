@@ -45,7 +45,7 @@ Direct NFC reading/writing is different: Web NFC requires a supported browser an
 
 ## Usage
 
-1. Select **New tag**.
+1. Select **Add an item** (or **Add item** if you already have items).
 2. Enter an item name such as `Air conditioner filter` and an action such as `Cleaned`.
 3. Optionally set a suggested interval and a local-only memo.
 4. Create the item.
@@ -165,6 +165,13 @@ Bug reports and feature proposals are welcome through GitHub Issues. See [CONTRI
 Copyright © 2026 ttomohisa
 
 Licensed under the [MIT License](LICENSE).
+
+## v1.0.4
+
+- Go straight to the item list or the item opened by a tag. The record button stays within reach on phones.
+- Recent records keep the name and action at the time of recording, even after renaming an item. Switching to another item clears the unsaved note; opening a link alone never records anything.
+- If another tab renamed or deleted an item, reopen it from the list before recording. Existing records and format-1 backups are unchanged.
+- Find the version, license, and UTC build date under **? → About this app**.
 
 ## v1.0.3 history integrity and tag URL fixes
 

@@ -1,5 +1,12 @@
 # APP_SPEC.md
 
+## v1.0.4 — Recording workspace
+
+- Enter the home list or the deep-linked item directly, without a repeated introduction. Keep the NFC icon, item groups, status colors, input boundaries, and phone record bar.
+- Do not show the version in the header. Desktop footer: version, MIT License and repository. Keep version, license and the actual UTC build time in the final Help disclosure on all screens.
+- Item creation and NFC tag writing are separate actions. The same-item note survives redraws; switching items clears the previous unsaved note. The five most recent records favor saved event labels and fall back for older records.
+- Record insertion re-reads the item inside the write transaction, preserves concurrent settings edits and refuses a missing item or changed name/action before inserting history.
+
 ## v1.0.3 — Backup reminder
 
 - Show a small reminder in the home data-management panel after 10 records or 30 days since the first record if no JSON export is recorded. After an export attempt, show it again after 10 additional records or 30 days.
@@ -10,14 +17,14 @@
 
 ## Phone footer and final Help metadata
 
-- Hide only the informational footer at the existing 720px phone breakpoint; preserve functional tabs/actions and header versions.
+- Hide only the informational footer at the existing 720px phone breakpoint; preserve functional tabs/actions.
 - Move existing lower build disclosure intact to the final scrollable Help content. Keep metadata available on phone and desktop; preserve keyboard activation and existing modal scroll behavior.
 - Existing equivalent local-processing badges remain `Fully local processing`; privacy text, runtime, versions and dependencies stay unchanged.
 
 ## 1. Product identity
 
 - **Name:** NFC Tap Log
-- **Version:** v1.0.3
+- **Version:** v1.0.4
 - **Repository:** `ttomohisa/htmlapps-nfc-tap-log`
 - **One-sentence purpose:** Turn a tag URL attached to a physical object into a shortcut for checking the previous maintenance/routine date and recording the next action locally.
 - **Primary users:** Individuals recording lightweight recurring work such as cleaning, replacement, inspection, watering, and replenishment.
@@ -63,7 +70,7 @@ v1.0.0 freezes the core NFC Tap Log workflow as the first stable release. The fo
 Required:
 
 - Keep Portable Tag, local database, backup, NFC, QR, interval, and history formats compatible with v0.9.0.
-- Keep the header version badge at the current app version and use stable product copy rather than release-phase wording.
+- Use stable product copy; version belongs to About and the desktop footer.
 - Header metadata must describe the app itself: Japanese `NFCタグで、作業履歴を記録`, English `Log routine work with NFC tags`.
 - Keep general-user privacy text plain; implementation details such as IndexedDB belong in technical documentation rather than primary cards.
 - Preserve mobile bottom-sheet dialogs, fixed record action, safe-area padding, and toast placement from the release candidate.
@@ -351,4 +358,4 @@ Run the PowerShell preflight and `scripts/check-repository.ps1`; the latter incl
 
 The cloud browser can verify manual creation, history recording, Undo, custom filename CSV/JSON/QR exports, synthetic backup validation/restore, reload persistence, language switching, and Help. Real NFC reading, tag writing, read-back verification, and Android/iPhone hardware behavior require physical devices and are NOT RUN by cloud-browser checks. No NFC permission or tag-write request is needed for the hardware-free path.
 
-The read-only `browser-checks.yml` CI job installs pinned Playwright 1.55.0 and exercises normal controls with synthetic data at Chromium viewports 1280×900 and 320×640. This is emulated layout coverage, not a physical mobile/NFC test. It does not request NFC/camera/microphone permissions. Header language/Help targets are at least 44px; narrow headers put the version badge on its own line.
+The read-only `browser-checks.yml` CI job installs pinned Playwright 1.55.0 and exercises normal controls with synthetic data at Chromium viewports 1280×900 and 320×640. This is emulated layout coverage, not a physical mobile/NFC test. It does not request NFC/camera/microphone permissions. Header language/Help targets are at least 44px; version is available in Help on all sizes.
