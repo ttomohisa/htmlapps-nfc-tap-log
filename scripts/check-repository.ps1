@@ -301,7 +301,7 @@ if (-not $webrtcReadyText.Contains("options.requireReadyChannelOpen!==false&&(!r
 
 
 # Application regressions use Node's built-in test runner, without npm packages.
-& node --test (Join-Path $Root "tests/app-regressions.test.cjs")
+& node --test (Join-Path $Root "tests/app-regressions.test.cjs") (Join-Path $Root "tests/record-date.test.cjs") (Join-Path $Root "tests/next-note.test.cjs") (Join-Path $Root "tests/batch-label-print.test.cjs") (Join-Path $Root "tests/header-and-storage-notes.test.cjs") (Join-Path $Root "tests/mobile-help-footer.test.cjs")
 if ($LASTEXITCODE -ne 0) { throw "NFC Tap Log regression tests failed." }
 
 # Verify the modal layout contract in source, readable, root, and self-extracted HTML.

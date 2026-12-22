@@ -45,7 +45,7 @@ Direct NFC reading/writing is different: Web NFC requires a supported browser an
 
 ## Usage
 
-1. Select **New tag**.
+1. Select **Add an item** (or **Add item** if you already have items).
 2. Enter an item name such as `Air conditioner filter` and an action such as `Cleaned`.
 3. Optionally set a suggested interval and a local-only memo.
 4. Create the item.
@@ -53,9 +53,11 @@ Direct NFC reading/writing is different: Web NFC requires a supported browser an
 6. Optionally select **Read back & verify** to confirm the written tag still matches the current item.
 7. Save or print the QR code when you want a fallback entry point.
 8. Later, tap the prepared NFC URL tag, scan the QR code, or open the item from Home.
-9. After doing the real task, press the record button. On mobile, the main record action is also kept at the bottom of the screen for easier reach.
+9. After doing the real task, press the record button. On phones, a bottom record button takes over when the in-page button scrolls out of view.
 
 Opening an NFC tag or QR code never records the task automatically.
+
+For several labels at once, choose **Print QR labels** from the item list, select up to 24 items and print on A4 (six per page). Only the item name, action and QR are printed. Use the published HTTPS app for labels another phone will open.
 
 ## NFC and platform behavior
 
@@ -77,6 +79,10 @@ Home works without NFC. It shows suggested timing, recent records, search, and s
 The default **Suggested timing** sort places past-interval items first, followed by items suggested for today and then upcoming items. Search matches the item name, action label, and local memo.
 
 If a Portable Tag URL uses an existing item ID but contains older item details than the copy edited in this browser, the browser-local item wins. NFC Tap Log does not silently overwrite local history or memos with stale tag data.
+
+## Notes for next time
+
+Open **Leave a note for next time**, enter what to prepare, then record the task. The newest handover by performed date stays beside the previous record until you mark it done or write a newer one. An ordinary record does not consume it. Completed notes remain in history. Undoing or deleting a record removes its handover too. Changing a record’s date can change which handover is newest. JSON backups include handovers; tag URLs, QR labels and history CSV do not. Older backups still restore.
 
 ## Backup and restore
 
@@ -165,6 +171,16 @@ Bug reports and feature proposals are welcome through GitHub Issues. See [CONTRI
 Copyright © 2026 ttomohisa
 
 Licensed under the [MIT License](LICENSE).
+
+## v1.1.0
+
+- By default **Record** saves the current time. Choose **Yesterday** or a specific local date and time to log an earlier task without editing history afterward. Future and invalid times are rejected.
+- Save or restore a JSON backup before switching browsers or clearing site data. The storage guidance is under **?** on phones and desktops.
+
+- Go straight to the item list or the item opened by a tag. On phones, the fixed record button appears when the in-page button scrolls away.
+- Recent records keep the name and action at the time of recording, even after renaming an item. Switching to another item clears the unsaved note; opening a link alone never records anything.
+- If another tab renamed or deleted an item, reopen it from the list before recording. Existing records and format-1 backups are unchanged.
+- Find the version, license, and UTC build date under **? → About this app**.
 
 ## v1.0.3 history integrity and tag URL fixes
 

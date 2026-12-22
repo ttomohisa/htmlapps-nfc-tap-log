@@ -1,6 +1,22 @@
 # Changelog
 
-## Unreleased
+## [1.1.0]
+
+- Leave a note for the next visit. The newest handover stays with the item until marked done or superseded; its original text remains in history and JSON backups. Tags, printed labels and CSV omit it.
+
+- Add the option to log an earlier task with Yesterday or a local date and time. The default remains Now; future and invalid times cannot be saved.
+- Print groups of up to 24 QR labels together (six per A4 page). Only the item name, action and Portable Tag QR are printed.
+- Keep the English app title readable in both interface languages, restore the desktop local-processing badge to its original place, and put storage and backup guidance in Help instead of repeating it on Home.
+
+- Start with the item or list, not a second page title. Distinguish saving an item from writing a physical tag, and keep phone controls close to the record.
+- Use the shared About disclosure and desktop footer. Keep the NFC mark, grouping, focus indicators and due-state colors.
+- Fix recent history labels after renaming, prevent notes from carrying over across tags, and prevent stale recording tabs from reverting settings or recreating deleted items.
+
+- Tapping Record again on the same item still avoids a duplicate. Switching quickly to a different item no longer discards its first tap. Item and history editors no longer redirect typing away from a field selected just after opening.
+
+## [1.0.3]
+
+- Record event label snapshots and preserve them in CSV and JSON; store each record and timestamp atomically. Handle tag URLs opened in the current tab and reject conflicting merge restores.
 
 - Add a quiet, on-page JSON backup reminder after 10 records or 30 days, with a seven-day snooze stored locally. Only an initiated JSON download updates the reminder baseline; the browser cannot verify files retained on disk.
 

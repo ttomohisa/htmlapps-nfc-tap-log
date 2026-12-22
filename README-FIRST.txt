@@ -1,18 +1,19 @@
-Single HTML App Template
-========================
+NFC Tap Log
+===========
 
-1. Read README.ja.md.
-2. Rewrite APP_SPEC.md for the new application.
-3. Update app.config.json and replace `assets\favicon.svg` with the application icon. The build uses that one file for both the browser favicon and upper-left app icon.
-4. Inspect components/ and reuse generic patterns where they fit: Undo toast for reversible actions, confirmation dialog for irreversible/high-risk actions, compact popover menus, preset/custom numeric settings, async source guards, the mobile bottom bar for persistent smartphone navigation/actions, and webrtc-qr-pairing.html for fully serverless same-LAN browser pairing. For the WebRTC component, also copy the pinned assets from examples/dependencies.webrtc-qr.json. For long 3-5 group smartphone tools, prefer mobile page tabs over one long stacked page.
-5. Give the repository to the coding LLM and tell it to read AGENTS.md first.
-6. If you add or change dependencies, sync dependencies.lock.json with scripts\sync-dependency-lock.ps1; use scripts\update-dependency.ps1 for reviewed upgrades.
-7. If the app exports files, make the output filename user-editable before export.
-8. Run build-standalone.bat on Windows. It runs scripts\check-powershell-syntax.ps1 before the build; fix parser or encoding failures instead of bypassing them.
-9. Review dist\build-size-report.json, then open dist\index.html and dist\index.self-extract.html directly and test both with the network disabled. On smartphones, also verify the help dialog can scroll to its final item.
+はじめに
+--------
+公開版: https://ttomohisa.github.io/htmlapps-nfc-tap-log/
+オフラインで使うには、このリポジトリの nfc-tap-log.html を保存してブラウザーで開いてください。
+NFCタグがなくても、物と作業を登録し、一覧から記録できます。タグやQRを開いただけでは記録されません。
+ほかの端末で読み取るQRラベルやNFCタグは公開HTTPS版で作成してください。記録やメモは端末間で同期されません。
+ブラウザーのデータを消す前や端末を変える前には、「バックアップ・書き出し」からJSONを保存してください。
+詳しい使い方は README.ja.md またはアプリ右上の「？」を参照してください。
 
-Do not edit either generated HTML in dist\ manually.
-
-WebRTC readiness
-
-For custom WebRTC DataChannel layouts, set readyChannelLabel to a reliable control channel and wait for onConnected rather than raw PeerConnection connected.
+Getting started
+---------------
+Open the published app at the address above, or save the repository's nfc-tap-log.html and open it in a browser.
+Add an item and its recurring task. You can record from the item list without an NFC tag. Opening a tag or QR never logs a task by itself.
+Use the published HTTPS app when making labels or NFC tags for another device. Records and notes do not sync between devices.
+Use Backup & export to save a JSON backup before clearing browser data or changing devices.
+For details, read README.md or open ? in the app. To build the standalone files, see the Development section in the README.

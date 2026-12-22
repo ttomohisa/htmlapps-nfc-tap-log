@@ -219,14 +219,34 @@ test('A pending summary refresh cannot unlock a later restore write', async () =
   assert.equal($('#applyRestoreButton').disabled, false);
 });
 
-test('Header fallback version and touch targets match the release on narrow screens', () => {
-  const config = JSON.parse(fs.readFileSync(path.join(__dirname, '../app.config.json'), 'utf8'));
-  assert.ok(source.includes(`id="versionBadge">v${config.version}</span>`));
+test('Header keeps only the title and controls; footer and Help carry the version', () => {
+  const header = source.match(/<header class="app-header">([\s\S]*?)<\/header>/)[1];
+  assert.doesNotMatch(header, /versionBadge|version-badge/);
+  assert.match(header, /<h1[^>]*class="brand-name"/);
+  assert.match(source, /id="footerVersion"/);
+  assert.match(source, /class="about-icon"/);
   assert.match(source, /\.language-button\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px;/);
   assert.match(source, /\.header-icon-button\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px;/);
-  assert.match(source, /@media \(max-width: 420px\)\s*\{\s*\.version-badge\s*\{[^}]*display:\s*table/);
 });
 
+test('Recent records keep saved labels with fallback for legacy events', () => {
+  const document = { createElement: () => ({ dataset: {}, children: [], setAttribute() {}, addEventListener() {}, append(...children) { this.children.push(...children); } }) };
+  const c = sandbox(['makeRecentRow'], { document, formatDate: String });
+  const item = { id: 'item_0001', name: 'New name', actionLabel: 'Replaced' };
+  const event = { performedAt: '2026-12-22' };
+  const labels = e => c.makeRecentRow(e, item).children[0].children.map(n => n.textContent);
+  assert.deepEqual(labels({ ...event, itemName: 'Original', actionLabel: 'Cleaned' }), ['Original', 'Cleaned']);
+  assert.deepEqual(labels(event), ['New name', 'Replaced']);
+});
+
+test('Opening a different tag clears only the previous item’s unsaved record note', async () => {
+  const note = { value: 'Filter A only', focused: true, blur() { this.focused = false; } };
+  const c = sandbox(['openItem'], { currentItemId: 'A', currentItem: {}, currentOpenSource: '', portableJustImported: false,
+    portableLocalPreferred: false, currentEvents: [], $: () => note, clearGlobalError() {}, resetRecordDate() {}, getItem: async id => ({ id }),
+    getEventsForItem: async () => [], renderDetail() {}, showView() {} });
+  await c.openItem('A'); assert.equal(note.value, 'Filter A only'); assert.equal(note.focused, true);
+  await c.openItem('B'); assert.equal(note.value, ''); assert.equal(note.focused, false);
+});
 
 test('New records capture historical item/action labels and CSV uses them after an item edit', async () => {
   const items = [{ id: 'item_0001', name: 'New name', actionLabel: 'Replaced' }];
@@ -248,20 +268,24 @@ test('New records capture historical item/action labels and CSV uses them after 
 });
 
 test('A new record and item timestamp are written through one IndexedDB transaction', async () => {
-  const transactions = [], operations = [];
-  const db = { transaction(names, mode) {
-    transactions.push({ names: [...names], mode });
-    const tx = { objectStore(name) {
-      return { add(value) { operations.push(['add', name, value.id]); }, put(value) { operations.push(['put', name, value.id]); } };
+  const original = { id: 'A', name: 'Filter', actionLabel: 'Cleaned', memo: '', intervalDays: 3 };
+  for (const [saved, expected] of [[original, 2], [{ ...original, name: 'Changed' }, 0], [undefined, 0]]) {
+    const operations = [], transactions = [];
+    const db = { transaction(names, mode) {
+      transactions.push({ names: [...names], mode });
+      const tx = { objectStore(name) { return {
+        get(id) { assert.equal(id, 'A'); const req = { result: saved }; queueMicrotask(() => { req.onsuccess(); queueMicrotask(() => tx.oncomplete?.()); }); return req; },
+        add(value) { operations.push(['add', name, value]); }, put(value) { operations.push(['put', name, value]); }
+      }; } };
+      return tx;
     } };
-    queueMicrotask(() => tx.oncomplete?.());
-    return tx;
-  } };
-  const c = sandbox(['txDone', 'addRecordAndUpdateItem'], { db });
-  await c.addRecordAndUpdateItem({ id: 'item_0001' }, { id: 'event_0001' });
-  assert.deepEqual(transactions, [{ names: ['items', 'events'], mode: 'readwrite' }]);
-  assert.deepEqual(operations, [['add', 'events', 'event_0001'], ['put', 'items', 'item_0001']]);
-  assert.doesNotMatch(fn('recordCurrentItem'), /await addEvent\(event\)/);
+    const c = sandbox(['txDone', 'addRecordAndUpdateItem'], { db });
+    const attempt = c.addRecordAndUpdateItem({ ...original, updatedAt: 'now' }, { id: 'event_0001' });
+    if (expected) { await attempt; assert.equal(operations[1][2].updatedAt, 'now'); }
+    else await assert.rejects(attempt, error => error.code === 'ITEM_STALE');
+    assert.deepEqual(transactions, [{ names: ['items', 'events'], mode: 'readwrite' }]);
+    assert.equal(operations.length, expected);
+  }
 });
 
 test('Editing an item freezes missing legacy labels before changing item settings', async () => {

@@ -71,4 +71,11 @@ The local `file://` standalone build is expected to keep all logging/history fea
 - Confirm unsupported Web NFC hides non-working actions or explains the reason without blocking QR/URL/local logging.
 - Confirm NFC permission rejection, NFC unavailable, read/write failure, cancellation, malformed tag, unrelated tag, and verification mismatch remain recoverable.
 - Confirm CSV export, JSON backup, Add restore, Replace restore, invalid backup rejection, and delete-all confirmation.
-- Confirm the Home privacy cards use general-user language while technical details remain available in repository documentation.
+- Confirm the Home list has no separate storage or retention cards. Open Help on desktop and mobile and check that local storage and backup guidance is available there.
+
+### v1.1.0 workflows (no NFC hardware required)
+
+- Create a next-time note and reopen the item. Make an ordinary record without a new note; the previous handover must remain. Mark it done, export and restore JSON, and check that it remains in history but is not shown as pending.
+- Add an older performed date. Confirm that the latest performed date and the suggested interval are unchanged. Undo must remove only the new, backdated record. Future and invalid local times must not add a record.
+- From the list, select seven items and print an A4 sheet or save it as PDF. Expect six labels on the first page and one on the second; each contains only the selected name, action and matching QR code. Dismissing without printing must not change any records.
+- Check both languages on desktop and a 320px phone layout. The whole “NFC Tap Log” title must be visible in the same font. The badge remains in its desktop position outside the header. Open Help for the storage and backup notes.
