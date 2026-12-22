@@ -1433,7 +1433,7 @@
       <div class="dialog-body form-grid">
         <div class="field">
           <label for="editItemName" data-i18n="nameLabel">名前</label>
-          <input class="text-input" id="editItemName" type="text" maxlength="60" required>
+          <input class="text-input" id="editItemName" type="text" maxlength="60" required autofocus>
           <div class="field-error" id="editNameError" aria-live="polite"></div>
         </div>
         <div class="field">
@@ -1471,7 +1471,7 @@
       <div class="dialog-body form-grid">
         <div class="field">
           <label for="eventPerformedAt" data-i18n="recordDateLabel">日時</label>
-          <input class="text-input" id="eventPerformedAt" type="datetime-local" required>
+          <input class="text-input" id="eventPerformedAt" type="datetime-local" required autofocus>
           <div class="field-error" id="eventDateError" aria-live="polite"></div>
         </div>
         <div class="field">
@@ -3023,7 +3023,8 @@
       let restoreBusy = false;
       let qrFilenameItemId = null;
       let recordBusy = false;
-      let lastRecordAttemptAt = 0;
+      // A duplicate tap on one tag must never swallow a tap on a different tag.
+      const recentRecordAttempts = new Map();
       let editingEventId = null;
       let nfcReadState = 'intro';
       let nfcReadAbortController = null;
@@ -3633,14 +3634,18 @@
       }
       async function recordCurrentItem() {
         if (!db || !currentItem || recordBusy) return;
-        const attemptAt = Date.now(); if (attemptAt - lastRecordAttemptAt < 1200) return;
+        const attemptAt = Date.now();
+        for (const [id, at] of recentRecordAttempts) {
+          if (at > attemptAt || attemptAt - at >= 1200) recentRecordAttempts.delete(id);
+        }
+        if (recentRecordAttempts.has(currentItem.id)) return;
         const instant = new Date(attemptAt);
         const performedAt = resolveRecordPerformedAt($('#recordDateMode').value, $('#recordDateInput').value, instant);
         if (!performedAt) {
           $('#recordDateOptions').open = true; $('#recordDateError').textContent = tr('recordDateInvalid');
           $('#recordDateInput').setAttribute('aria-invalid', 'true'); $('#recordDateInput').focus(); return;
         }
-        lastRecordAttemptAt = attemptAt;
+        recentRecordAttempts.set(currentItem.id, attemptAt);
         const now = instant.toISOString();
         const item = { ...currentItem, updatedAt: now };
         const event = { id: randomId(12), itemId: item.id, itemName: item.name, actionLabel: item.actionLabel, performedAt, note: $('#recordNote').value.trim(), source: currentOpenSource, createdAt: now };
@@ -3658,14 +3663,14 @@
             renderDetail();
           }
           showToast(tr('recorded'), { tone: 'success', actionLabel: tr('undo'), duration: 5200, onAction: async () => { try { await deleteEvent(event.id); await reloadCurrentEvents(); showToast(tr('recordUndone')); } catch (error) { console.error(error); showToast(tr('recordFailed'), { tone: 'warning' }); } } });
-        } catch (error) { if (error.code !== 'ITEM_STALE') console.error(error); lastRecordAttemptAt = 0; showToast(tr(error.code === 'ITEM_STALE' ? 'recordStale' : 'recordFailed'), { tone: 'warning' }); }
+        } catch (error) { if (error.code !== 'ITEM_STALE') console.error(error); recentRecordAttempts.delete(item.id); showToast(tr(error.code === 'ITEM_STALE' ? 'recordStale' : 'recordFailed'), { tone: 'warning' }); }
         finally { recordBusy = false; renderDetail(); }
       }
       function openItemEdit() {
         if (!currentItem) return;
         $('#editItemName').value = currentItem.name; $('#editActionLabel').value = currentItem.actionLabel; $('#editIntervalDays').value = currentItem.intervalDays || ''; $('#editItemMemo').value = currentItem.memo || '';
         $('#editNameError').textContent = ''; $('#editActionError').textContent = ''; $('#editIntervalError').textContent = '';
-        $('#itemEditDialog').showModal(); requestAnimationFrame(() => $('#editItemName').focus({ preventScroll: true }));
+        $('#itemEditDialog').showModal();
       }
       function validateEditItemForm() {
         const name = $('#editItemName').value.trim(); const actionLabel = $('#editActionLabel').value.trim(); const raw = $('#editIntervalDays').value.trim(); const memo = $('#editItemMemo').value.trim(); let valid = true;
@@ -3698,7 +3703,7 @@
         catch (error) { console.error(error); showToast(tr('itemDeleteFailed'), { tone: 'warning' }); }
       }
       function openEventEdit(id) {
-        const event = currentEvents.find(entry => entry.id === id); if (!event) return; editingEventId = id; $('#eventPerformedAt').value = toLocalDateTimeInput(event.performedAt); $('#eventNote').value = event.note || ''; $('#eventDateError').textContent = ''; $('#eventEditDialog').showModal(); requestAnimationFrame(() => $('#eventPerformedAt').focus({ preventScroll: true }));
+        const event = currentEvents.find(entry => entry.id === id); if (!event) return; editingEventId = id; $('#eventPerformedAt').value = toLocalDateTimeInput(event.performedAt); $('#eventNote').value = event.note || ''; $('#eventDateError').textContent = ''; $('#eventEditDialog').showModal();
       }
       async function saveEventEdit(event) {
         event.preventDefault(); const record = currentEvents.find(entry => entry.id === editingEventId); if (!record) return;

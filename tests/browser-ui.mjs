@@ -57,10 +57,15 @@ try {
     await page.locator('#createSubmitButton').click();
     await page.locator('#detailView').waitFor({ state: 'visible' });
     assert.equal(await page.locator('#nfcWriteButton').isVisible(), false);
+    // Run the following item switch inside one double-tap window, regardless of
+    // runner speed. Date is fixed; browser events and timers still run normally.
+    const firstRecordAt = Date.now();
+    await page.clock.setFixedTime(firstRecordAt);
     await page.locator('#recordNote').fill('+SUM(A1)');
     // Tapping Record straight from a focused note must not lose the pointer-up.
     await page.locator('#recordButton').click();
     await page.locator('#historyList .history-row').waitFor({ state: 'visible' });
+    await page.locator('#recordButton').click();
     const download = async (button, filename) => {
       const pending = page.waitForEvent('download'); await page.locator(button).click();
       const result = await pending; assert.equal(result.suggestedFilename(), filename);
@@ -78,6 +83,7 @@ try {
     assert.equal(await page.locator('#dataDangerDetails').evaluate(node => node.open), false, 'Delete section stays collapsed during export');
     await page.locator('#jsonFilename').fill('maintenance.json');
     const backup = JSON.parse((await download('#exportJsonButton', 'maintenance.json')).toString('utf8'));
+    assert.equal(backup.events.length, 1, 'A second tap on the same item must not add another record');
     assert.equal(backup.items[0].name, '=1+1'); assert.equal(backup.events[0].note, '+SUM(A1)');
     const selectFile = async filename => page.locator('#restoreFileInput').setInputFiles(fileURLToPath(new URL(`fixtures/${filename}`, import.meta.url)));
     await selectFile('maintenance-backup.json');
@@ -101,25 +107,65 @@ try {
     assert.equal(await page.locator('#recordNote').inputValue(), '');
     assert.equal(await page.locator('.history-row').count(), 1, 'Opening a tag is not a record');
     const second = await context.newPage(); await second.goto(urlB);
-    await second.locator('#editItemButton').click(); await second.locator('#editActionLabel').fill('Changed from second tab');
+    await second.bringToFront();
+    await second.locator('#detailAction').filter({ hasText: 'Replaced' }).waitFor();
+    // Select the second field before the first paint of the open dialog. Its
+    // initial focus must not be deferred and steal subsequent typing.
+    const chooseEditField = async (opener, inputId) => {
+      await opener.evaluate((button, id) => button.addEventListener('click', () =>
+        document.getElementById(id).focus(), { once: true }), inputId);
+      await opener.click();
+      assert.equal(await second.evaluate(() => new Promise(resolve =>
+        requestAnimationFrame(() => resolve(document.activeElement.id)))), inputId);
+    };
+    await chooseEditField(second.locator('#historyList .history-action:not(.danger)').first(), 'eventNote');
+    await second.locator('#cancelEventEditButton').click();
+    await chooseEditField(second.locator('#editItemButton'), 'editActionLabel');
+    await second.locator('#editActionLabel').fill('Changed from second tab');
     await second.locator('#itemEditForm [type=submit]').click(); await second.locator('#itemEditDialog').waitFor({ state: 'hidden' });
-    const record = async () => {
+    await second.locator('#detailAction').filter({ hasText: 'Changed from second tab' }).waitFor();
+    assert.equal(await second.locator('#detailName').textContent(), 'Kitchen filter');
+    const expectStaleRecord = async () => {
+      await page.bringToFront();
       if (viewport.width < 721) {
         await page.locator('#historyList').evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
         await page.locator('#mobileRecordButton').click();
       } else await page.locator('#recordButton').click();
+      try {
+        await page.locator('#appToast.show #appToastMessage').filter({ hasText: 'Open it again' }).waitFor({ timeout: 5000 });
+      } catch (cause) {
+        const state = await page.evaluate(async () => {
+          const req = r => new Promise((ok, fail) => { r.onsuccess = () => ok(r.result); r.onerror = () => fail(r.error); });
+          const db = await req(indexedDB.open('nfc-tap-log:db'));
+          const tx = db.transaction(['items', 'events']);
+          const [item, count] = await Promise.all([req(tx.objectStore('items').get('fixture_item02')),
+            req(tx.objectStore('events').index('itemId').count('fixture_item02'))]);
+          db.close();
+          const text = id => document.getElementById(id).textContent;
+          return { lang: document.documentElement.lang, focused: document.hasFocus(), detail: text('detailName'),
+            action: text('detailAction'), toast: text('appToastMessage'), savedAction: item?.actionLabel ?? null, count };
+        });
+        throw new Error(`Missing stale-item warning at ${viewport.width}px: ${JSON.stringify(state)}`, { cause });
+      }
     };
-    await record();
-    await page.locator('#appToastMessage').filter({ hasText: 'Open it again' }).waitFor();
+    assert.equal(await page.locator('#detailAction').textContent(), 'Replaced');
+    await expectStaleRecord();
     assert.equal(await page.locator('.history-row').count(), 1);
     await page.locator('#detailBackButton').click();
     assert.equal(await page.locator('#recentRecordsList [data-item-id="fixture_item02"] .recent-action').textContent(), 'Replaced');
-    await tagB.click(); await page.locator('#appToast.show').waitFor({ state: 'hidden' });
+    await tagB.click();
+    await page.locator('#detailAction').filter({ hasText: 'Changed from second tab' }).waitFor();
+    await page.locator('#recordButton').click();
+    await page.waitForFunction(() => document.querySelectorAll('#historyList .history-row').length === 2);
+    // This different item really was recorded in the same instant as the first.
+    // Start a new attempt after its own repeat-tap interval for the delete case.
+    await page.clock.setFixedTime(firstRecordAt + 1500);
+    await second.bringToFront();
     await second.locator('#editItemButton').click();
     await second.locator('#deleteItemButton').click(); await second.locator('#appConfirmOk').click();
     await second.locator('#homeView').waitFor(); await second.close();
-    await record();
-    await page.locator('#appToastMessage').filter({ hasText: 'Open it again' }).waitFor();
+    await expectStaleRecord();
+    await page.clock.setSystemTime(new Date());
     await page.locator('#detailBackButton').click();
     await page.locator('#homeView').waitFor();
     assert.equal(await tagB.count(), 0, 'Recording in the original tab must not recreate a deleted item');

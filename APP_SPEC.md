@@ -10,7 +10,7 @@
 - Enter the home list or the deep-linked item directly, without a repeated introduction. Keep the NFC icon, item groups, status colors, input boundaries, and phone record bar. When the in-page record button is fully visible, hide the duplicate fixed bar; bring it back when the button scrolls away.
 - Do not show the version in the header. Desktop footer: version, MIT License and repository. Keep version, license and the actual UTC build time in the final Help disclosure on all screens.
 - Item creation and NFC tag writing are separate actions. The same-item note survives redraws; switching items clears the previous unsaved note. The five most recent records favor saved event labels and fall back for older records.
-- Record insertion re-reads the item inside the write transaction, preserves concurrent settings edits and refuses a missing item or changed name/action before inserting history.
+- Record insertion re-reads the item inside the write transaction, preserves concurrent settings edits and refuses a missing item or changed name/action before inserting history. The 1.2-second double-tap guard is per item in the current tab; it must not discard a record for a different item.
 
 ## v1.0.3 — Backup reminder
 

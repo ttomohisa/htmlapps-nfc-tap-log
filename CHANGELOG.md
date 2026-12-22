@@ -12,6 +12,8 @@
 - Use the shared About disclosure and desktop footer. Keep the NFC mark, grouping, focus indicators and due-state colors.
 - Fix recent history labels after renaming, prevent notes from carrying over across tags, and prevent stale recording tabs from reverting settings or recreating deleted items.
 
+- Tapping Record again on the same item still avoids a duplicate. Switching quickly to a different item no longer discards its first tap. Item and history editors no longer redirect typing away from a field selected just after opening.
+
 ## [1.0.3]
 
 - Record event label snapshots and preserve them in CSV and JSON; store each record and timestamp atomically. Handle tag URLs opened in the current tab and reject conflicting merge restores.
