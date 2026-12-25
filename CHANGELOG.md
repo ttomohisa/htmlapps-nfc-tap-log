@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+
 ## [1.1.0]
 
 - Leave a note for the next visit. The newest handover stays with the item until marked done or superseded; its original text remains in history and JSON backups. Tags, printed labels and CSV omit it.

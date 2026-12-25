@@ -207,3 +207,7 @@ Edit, restore, and confirmation dialogs keep Close visible while their contents 
 Development now follows htmlapps-template `cb908779`: `scripts/check-repository.ps1` runs dependency-free Node regression tests, builds both variants, and creates the matching repository-root `nfc-tap-log.html`. Node 24 and PowerShell are required for repository checks. Standard Cloudflare PR previews and cleanup reuse the existing `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` repository secrets; missing credentials cause a documented skip. This does not publish a Browser Kitty catalog entry.
 
 Manual logging, backup, CSV, and QR workflows can be checked without NFC hardware. Real NFC reads/writes and physical-device verification are not covered by these cloud checks.
+
+## Version and licensing
+
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.

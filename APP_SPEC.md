@@ -22,7 +22,7 @@
 
 ## Phone footer and final Help metadata
 
-- Hide only the informational footer at the existing 720px phone breakpoint; preserve functional tabs/actions.
+- Hide only the informational footer at 820px and below; preserve functional tabs/actions.
 - Move existing lower build disclosure intact to the final scrollable Help content. Keep metadata available on phone and desktop; preserve keyboard activation and existing modal scroll behavior.
 - Existing equivalent local-processing badges remain `Fully local processing`; privacy text, runtime, versions and dependencies stay unchanged.
 
@@ -367,3 +367,11 @@ Run the PowerShell preflight and `scripts/check-repository.ps1`; the latter incl
 The cloud browser can verify manual creation, history recording, Undo, custom filename CSV/JSON/QR exports, synthetic backup validation/restore, reload persistence, language switching, and Help. Real NFC reading, tag writing, read-back verification, and Android/iPhone hardware behavior require physical devices and are NOT RUN by cloud-browser checks. No NFC permission or tag-write request is needed for the hardware-free path.
 
 The read-only `browser-checks.yml` CI job installs pinned Playwright 1.55.0 and exercises normal controls with synthetic data at Chromium viewports 1280×900 and 320×640. This is emulated layout coverage, not a physical mobile/NFC test. It does not request NFC/camera/microphone permissions. Header language/Help targets are at least 44px; version is available in Help on all sizes.
+
+## Offline application information
+
+- Keep the app title, language switch and Help in the header. Use the desktop footer for the version, the app license and the configured GitHub link. At 820 CSS pixels or less hide the informational footer, preserving controls and operational notices.
+- Finish Help with a collapsed **アプリ情報 / About this app** section. Show the same release version, a UTC build timestamp and the original license. Keep the source address readable offline. A repository link opens only at the user's request.
+- Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
+- Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
+- Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.
