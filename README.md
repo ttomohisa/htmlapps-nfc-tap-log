@@ -57,7 +57,7 @@ Direct NFC reading/writing is different: Web NFC requires a supported browser an
 
 Opening an NFC tag or QR code never records the task automatically.
 
-For several labels at once, choose **Print QR labels** from the item list, select up to 24 items and print on A4 (six per page). Only the item name, action and QR are printed. Use the published HTTPS app for labels another phone will open.
+For several labels at once, choose **Print QR labels** from the item list, select up to 24 items and print on A4 (six per page). Only the item name, action and QR are printed. When printed from a local file, batches link to the public HTTPS app. Turn off print headers and footers.
 
 ## NFC and platform behavior
 
@@ -211,3 +211,7 @@ Manual logging, backup, CSV, and QR workflows can be checked without NFC hardwar
 ## Version and licensing
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.
+
+## v1.1.1
+
+Use public HTTPS links in downloaded QR codes by default. Including the local path requires an explicit choice for a single item and never affects batch labels.

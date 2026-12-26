@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.1.1] - 2026-12-26
+
+- Use public HTTPS links in downloaded QR codes by default. Including the local path requires an explicit choice for a single item and never affects batch labels.
+
 ## Unreleased
 
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.

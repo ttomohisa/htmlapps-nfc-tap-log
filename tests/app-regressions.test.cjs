@@ -140,7 +140,7 @@ test('QR export captures its custom filename before asynchronous PNG generation'
   const field = { value: '台所QR.png' }, downloads = [];
   const c = sandbox(['safeExportFilename', 'saveQrCode'], {
     currentItem: { id: 'item_0001' }, $: () => field,
-    document: { createElement: () => ({}) }, buildTagUrl: () => 'https://example.test/#fixture', drawQrCanvas() {},
+    document: { createElement: () => ({}) }, singleQrUrl: () => 'https://example.test/#fixture', drawQrCanvas() {},
     canvasToBlob: () => new Promise(r => finish = r),
     downloadBlob: (_, filename) => downloads.push(filename), tr: key => key, showToast() {},
   });
@@ -458,4 +458,21 @@ test('Failed JSON downloads do not change backup reminder state and CSV does not
   assert.match(fn('deleteAllData'), /storageKeys\.backupReminder/);
   assert.match(source, /id="backupReminderSaveButton"/);
   assert.match(source, /id="backupReminderLaterButton"/);
+});
+
+test('offline QR links share only the portable fields unless local use was explicitly chosen', () => {
+  const local = 'file:///private/user/label.html?private=1#old';
+  const c = sandbox(['basePageUrl', 'buildTagUrl', 'buildQrUrl', 'singleQrUrl'], {
+    URL, URLSearchParams, encodeText: s => s, location: new URL(local),
+    currentItem: {id:'sample_item', name:'Kitty', actionLabel:'Test', intervalDays:7},
+    $: () => ({checked: false})
+  });
+  const tag = new URL(c.buildTagUrl(c.currentItem));
+  const publicUrl = 'https://ttomohisa.github.io/htmlapps-nfc-tap-log/' + tag.hash;
+  assert.equal(c.singleQrUrl(), publicUrl);
+  c.$ = () => ({checked: true});
+  assert.equal(c.singleQrUrl(), tag.href);
+  assert.equal(c.buildQrUrl(c.currentItem), publicUrl);
+  c.location = new URL('https://example.test/subpath/');
+  assert.equal(c.singleQrUrl(), 'https://example.test/subpath/' + tag.hash);
 });
