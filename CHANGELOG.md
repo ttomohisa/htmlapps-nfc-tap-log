@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.1.2] - 2026-12-26
+
+- Confirm tag creation in the header and shorten the timing hints so the record note stays clear of the mobile record button.
+
 ## [1.1.1] - 2026-12-26
 
 - Use public HTTPS links in downloaded QR codes by default. Including the local path requires an explicit choice for a single item and never affects batch labels.
