@@ -215,3 +215,7 @@ In Help, open **About this app** for the version, UTC build time, full app licen
 ## v1.1.1
 
 Use public HTTPS links in downloaded QR codes by default. Including the local path requires an explicit choice for a single item and never affects batch labels.
+
+## v1.1.2
+
+Confirm tag creation in the header and shorten the timing hints so the record note stays clear of the mobile record button.

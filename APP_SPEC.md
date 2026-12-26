@@ -29,7 +29,7 @@
 ## 1. Product identity
 
 - **Name:** NFC Tap Log
-- **Version:** v1.1.1
+- **Version:** v1.1.2
 - **Repository:** `ttomohisa/htmlapps-nfc-tap-log`
 - **One-sentence purpose:** Turn a tag URL attached to a physical object into a shortcut for checking the previous maintenance/routine date and recording the next action locally.
 - **Primary users:** Individuals recording lightweight recurring work such as cleaning, replacement, inspection, watering, and replenishment.
@@ -379,3 +379,7 @@ The read-only `browser-checks.yml` CI job installs pinned Playwright 1.55.0 and 
 ## v1.1.1 — Interaction requirements
 
 Use public HTTPS links in downloaded QR codes by default. Including the local path requires an explicit choice for a single item and never affects batch labels.
+
+## v1.1.2 — Interaction requirements
+
+Confirm tag creation in the header and shorten the timing hints so the record note stays clear of the mobile record button.
