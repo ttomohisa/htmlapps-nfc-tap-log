@@ -22,7 +22,7 @@ test('A4 batches contain six unique labels per page, reject empty/oversize/stale
 test('A print label contains only a name, action and local QR with a four-module quiet zone', () => {
   const element=tag=>({tag,children:[],append(...children){this.children.push(...children)}});
   const calls=[];
-  const ctx=vm.createContext({document:{createElement:element},buildTagUrl:item=>'https://example.invalid/#'+item.id,drawQrCanvas:(cv,url,options)=>calls.push([cv,url,options])});
+  const ctx=vm.createContext({document:{createElement:element},buildQrUrl:item=>'https://example.invalid/#'+item.id,drawQrCanvas:(cv,url,options)=>calls.push([cv,url,options])});
   vm.runInContext(getFn('buildBatchPrintLabel'),ctx);
   const item={id:'id1',name:'The filter',actionLabel:'Changed',memo:'not on paper',eventNote:'not either'};
   const label=ctx.buildBatchPrintLabel(item);

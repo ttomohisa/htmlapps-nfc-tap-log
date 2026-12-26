@@ -29,7 +29,7 @@
 ## 1. Product identity
 
 - **Name:** NFC Tap Log
-- **Version:** v1.1.0
+- **Version:** v1.1.1
 - **Repository:** `ttomohisa/htmlapps-nfc-tap-log`
 - **One-sentence purpose:** Turn a tag URL attached to a physical object into a shortcut for checking the previous maintenance/routine date and recording the next action locally.
 - **Primary users:** Individuals recording lightweight recurring work such as cleaning, replacement, inspection, watering, and replenishment.
@@ -298,17 +298,17 @@ Portable tag input remains untrusted.
 
 ## 15. QR fallback
 
-The QR code is a second physical entry point to the same Portable Tag URL:
+The QR code is a second physical entry point to the same portable tag data. Hosted tags and QR codes use the same URL. In a downloaded copy, QR generation keeps the tag fragment but defaults to the public HTTPS base; the separate local tag URL field stays unchanged.
 
 ```text
 NFC URL ─┐
-          ├─> same tag URL -> item screen -> explicit record action
+          ├─> same tag data -> item screen -> explicit record action
 QR code ─┘
 ```
 
 The QR preview is generated locally. Saving creates a PNG on the device. Printing uses a print-only label layout with the item name, action label, and QR code. QR generation does not create a log event.
 
-From the Home list, **Print QR labels** opens a searchable item picker. Selections survive filtering and reset when closed. A batch holds 1–24 labels, six per A4 portrait page; each prints only the name, action and four-module-quiet-zone QR containing the same Portable Tag URL as the individual label. Item/record/next-time memos and history are excluded. Generation errors stop the whole batch instead of silently omitting a label. A file URL warning is shown before printing from a downloaded copy. The original single-item label remains available.
+From the Home list, **Print QR labels** opens a searchable item picker. Selections survive filtering and reset when closed. A batch holds 1–24 labels, six per A4 portrait page; each prints only the name, action and four-module-quiet-zone QR containing the same portable fields as the individual label. Item/record/next-time memos and history are excluded. Generation errors stop the whole batch instead of silently omitting a label. A downloaded copy always uses the public HTTPS link for batches and describes this before printing. The original single-item label remains available.
 
 The QR code is not a secret. Anyone who can see/scan it can obtain the embedded tag URL and its portable display fields.
 
@@ -375,3 +375,7 @@ The read-only `browser-checks.yml` CI job installs pinned Playwright 1.55.0 and 
 - Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
 - Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
 - Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.
+
+## v1.1.1 — Interaction requirements
+
+Use public HTTPS links in downloaded QR codes by default. Including the local path requires an explicit choice for a single item and never affects batch labels.
